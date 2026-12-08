@@ -53,6 +53,9 @@
     .admin-tracking-link-copy{display:flex;justify-content:flex-start;padding-top:6px}
     .admin-tracking-link-copy .btn{min-height:40px;gap:7px}
     .admin-tracking-link-copy svg{width:16px;height:16px;flex:none}
+    .admin-delivery-estimate-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+    .admin-delivery-estimate-controls input{width:100%;min-width:0}
+    .admin-delivery-estimate-controls .btn{white-space:nowrap;padding-inline:10px}
   </style>
 </head>
 <body data-page="admin" lang="es" spellcheck="true">
@@ -418,7 +421,7 @@
                         </div>
                       </div>
                       <div class="field"><label>Recepción</label><input data-track-field="receptionDate"></div>
-                      <div class="field"><label>Estimación de entrega</label><input type="date" data-track-field="deliveryEstimate"></div>
+                      <div class="field"><label>Estimación de entrega</label><div class="admin-delivery-estimate-controls"><input type="date" data-track-field="deliveryEstimate" aria-label="Estimación de entrega"><button type="button" class="btn" data-action="clear-delivery-estimate" aria-label="Quitar estimación de entrega">Quitar</button></div></div>
                       <div class="field"><label>Vehículo visible</label><input data-track-field="vehicleTitle"></div>
                       <div class="field"><label>Odómetro visible</label><input data-track-field="odometer"></div>
                       <div class="field"><label>Placa visible</label><input data-track-field="plate"></div>
@@ -470,7 +473,7 @@
 <script src="assets/js/data-v4.js?v=v4-stage4-18-5-integrity"></script>
 <script src="assets/js/cloud-sync.js?v=v4-stage4-18-5-integrity"></script>
   <script src="assets/js/store.js?v=v4-stage4-18-5-integrity"></script>
-  <script src="assets/js/app.js?v=v4-tracking-estimate-1"></script>
+  <script src="assets/js/app.js?v=v4-tracking-estimate-2"></script>
 </body>
 </html>
 

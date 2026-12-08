@@ -764,8 +764,10 @@ function persistAdminTrackingDraft(current, draft, publish = false, saveEstimate
   // updates it; selecting a date or editing a row does not publish anything.
   const scheduledFinalDelivery = String(profile.state || "").toUpperCase() === "FINALIZADO"
     && !!finalDeliverySchedule(rec, profile).date;
-  if (saveEstimate && !scheduledFinalDelivery) {
-    profile.deliveryEstimate = normalizeDeliveryEstimate(draft.profile.deliveryEstimate);
+  const normalizedEstimate = normalizeDeliveryEstimate(draft.profile.deliveryEstimate);
+  // Removing the estimate never cancels a separately confirmed delivery.
+  if (saveEstimate && (!scheduledFinalDelivery || !normalizedEstimate)) {
+    profile.deliveryEstimate = normalizedEstimate;
   }
   if (!publish) return;
   Object.assign(profile, draft.profile);
@@ -2155,7 +2157,7 @@ async function copyAdminTrackingLink(href) {
 }
 
 async function handleAdminTrackingAction(action, button, event) {
-  if (!["start-dictation", "open-admin-tracking-link", "copy-admin-tracking-link", "save-admin-tracking", "save-progress", "admin-add-detail-row", "admin-detail-status", "admin-move-detail-row", "admin-remove-detail-row", "admin-remove-detail-image"].includes(action)) return false;
+  if (!["start-dictation", "open-admin-tracking-link", "copy-admin-tracking-link", "clear-delivery-estimate", "save-admin-tracking", "save-progress", "admin-add-detail-row", "admin-detail-status", "admin-move-detail-row", "admin-remove-detail-row", "admin-remove-detail-image"].includes(action)) return false;
   event.preventDefault();
   event.stopPropagation();
   event.stopImmediatePropagation?.();
@@ -2166,6 +2168,12 @@ async function handleAdminTrackingAction(action, button, event) {
   const rec = selectedAdminReceptionFromHash();
   if (!rec) {
     toast("Seleccione un expediente para modificar seguimiento.", "warn");
+    return true;
+  }
+  if (action === "clear-delivery-estimate") {
+    const input = qs('[data-track-field="deliveryEstimate"]');
+    if (input) input.value = "";
+    ensureAdminTrackingDraft(rec).profile.deliveryEstimate = "";
     return true;
   }
   if (action === "copy-admin-tracking-link") {
@@ -6388,8 +6396,11 @@ function renderTracking() {
   const deliveryDateText = formatFinalDeliveryDate(delivery.date);
   const deliveryTimeText = formatFinalDeliveryTime(delivery.time);
   const hasDeliverySchedule = Boolean(deliveryDateText && deliveryTimeText);
-  const estimatedDate = normalizeDeliveryEstimate(isFinalized && delivery.date ? delivery.date : profile.deliveryEstimate);
-  const estimatedDateText = estimatedDate ? formatFinalDeliveryDate(estimatedDate) : "Por confirmar";
+  const savedEstimate = normalizeDeliveryEstimate(profile.deliveryEstimate);
+  const estimatedDate = savedEstimate && isFinalized && delivery.date
+    ? normalizeDeliveryEstimate(delivery.date) || savedEstimate
+    : savedEstimate;
+  const estimatedDateText = estimatedDate ? formatFinalDeliveryDate(estimatedDate) : "";
   host.innerHTML = `
     <div class="tracking-brief-notice">
       <strong>Seguimiento en actualización</strong>
@@ -6401,8 +6412,8 @@ function renderTracking() {
     <div class="tracking-vehicle-row">
       <div class="tracking-vehicle-photo">${photoVisual(frontPhoto)}</div>
       <div class="tracking-vehicle-info">
-        <div class="tracking-purple">ESTIMACIÓN DE ENTREGA:</div>
-        <div class="tracking-estimate-date">${estimatedDate ? `<time datetime="${esc(estimatedDate)}">${esc(estimatedDateText)}</time>` : esc(estimatedDateText)}</div>
+        ${estimatedDate ? `<div class="tracking-purple">ESTIMACIÓN DE ENTREGA:</div>
+        <div class="tracking-estimate-date"><time datetime="${esc(estimatedDate)}">${esc(estimatedDateText)}</time></div>` : ""}
         <h2>${profile.vehicleTitle}</h2>
         <p>ODOMETRO: ${profile.odometer}</p>
         <p>PLACA:${profile.plate}</p>
