@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="apple-touch-icon" href="automotriz-medina-logo.png">
   <title>Administrador - AM Recepción Símple</title>
-  <link rel="stylesheet" href="assets/css/styles.css?v=v4-stage4-18-5-integrity">
+  <link rel="stylesheet" href="assets/css/styles.css?v=v4-admin-mobile-catalog-1">
   <script defer src="pwa-register.js?v=v4-stage4-18-5-integrity"></script>
   <style>
     .admin-startup{position:fixed;inset:0;z-index:10000;display:grid;grid-template-rows:1fr;min-height:100vh;min-height:100dvh;padding:clamp(20px,4vw,42px);overflow:hidden;background:#07131c;color:#f4fbff;font-family:Inter,"Segoe UI",Arial,sans-serif;isolation:isolate;transition:opacity .52s ease,visibility .52s ease}
@@ -90,6 +90,11 @@
         <option value="trash-dashboard">Papelera de reciclaje</option>
         <option value="visor-local">Visor</option>
       </select>
+      <div class="admin-mobile-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+        <input type="search" data-admin-mobile-search aria-label="Buscar vehículo, técnico o cliente" placeholder="Buscar vehículo, técnico, cliente…" autocomplete="off">
+        <button type="button" data-action="clear-admin-mobile-search" class="hidden" aria-label="Limpiar búsqueda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </div>
       <nav class="nav">
         <button data-section-target="dashboard" data-icon="⌂">Dashboard</button>
         <div data-dashboard-filter-menu>
@@ -154,12 +159,13 @@
             </div>
           </article>
           <article class="panel">
-            <div class="panel-header"><div><h3>Recepciones</h3><p>Seleccione una recepción para abrir el perfil del cliente y expediente</p></div><a class="btn primary dashboard-reception-link" href="empleado.html">Recepción</a></div>
+            <div class="panel-header"><div><h3 data-admin-catalog-heading>Recepciones</h3><p>Seleccione una recepción para abrir el perfil del cliente y expediente</p></div><a class="btn primary dashboard-reception-link" href="empleado.html">Recepción</a></div>
             <div class="trash-bulk-toolbar hidden" data-trash-bulk-toolbar>
               <label class="trash-select-all"><input type="checkbox" data-trash-select-all> Seleccionar todos</label>
               <span data-trash-selected-count>0 seleccionados</span>
               <button type="button" class="btn danger" data-action="purge-selected-trash" disabled>Eliminar seleccionados</button>
             </div>
+            <div class="admin-mobile-result" data-admin-mobile-result aria-live="polite"></div>
             <div class="mobile-vehicle-gallery" data-admin-mobile-gallery></div>
             <div class="table-wrap mobile-hidden-table">
               <table>
@@ -372,6 +378,7 @@
                     <article class="panel">
                       <div class="panel-header"><h3>Datos llenados por empleado</h3></div>
                       <div class="panel-body" data-admin-file-vehicle></div>
+                      <button type="button" class="btn primary admin-mobile-save-profile" data-action="save-admin-all">Guardar</button>
                     </article>
                     <article class="panel">
                       <div class="panel-header"><h3>Inventario</h3></div>
@@ -454,7 +461,7 @@
 <script src="assets/js/data-v4.js?v=v4-stage4-18-5-integrity"></script>
 <script src="assets/js/cloud-sync.js?v=v4-stage4-18-5-integrity"></script>
   <script src="assets/js/store.js?v=v4-stage4-18-5-integrity"></script>
-  <script src="assets/js/app.js?v=v4-stage4-18-5-integrity"></script>
+  <script src="assets/js/app.js?v=v4-admin-mobile-catalog-1"></script>
 </body>
 </html>
 
