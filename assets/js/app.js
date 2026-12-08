@@ -2669,6 +2669,10 @@ function renderNav() {
   }));
   if (mobile) mobile.addEventListener("change", (event) => {
     const value = event.target.value;
+    if (document.body.dataset.page === "admin") {
+      adminMobileSearch = "";
+      syncAdminMobileSearchInput();
+    }
     const dashboardOptions = {
       dashboard: { filter: "all", employee: "" },
       "workshop-dashboard": { filter: "workshop", employee: "" },
@@ -2741,6 +2745,7 @@ let adminEmployeeFilter = "";
 let trashSelectedIds = new Set();
 let previewBackup = null;
 let adminDashboardQuickSearch = "";
+let adminMobileSearch = "";
 let adminTrackingDraft = null;
 let adminSearchFilters = {
   text: "",
@@ -3482,6 +3487,47 @@ function syncDashboardQuickSearchInput() {
   qsa("[data-dashboard-quick-search]").forEach((input) => {
     if (input.value !== adminDashboardQuickSearch) input.value = adminDashboardQuickSearch;
   });
+}
+
+// The mobile catalog searches across active receptions, including published
+// finalizations; archived and deleted records remain in their own sections.
+function adminMobileSearchResults(receptions, fallback) {
+  const words = normalizeSearchText(adminMobileSearch).split(/\s+/).filter(Boolean);
+  if (window.innerWidth > 920 || !words.length) return fallback;
+  return receptions.filter((rec) => {
+    const inScope = adminDashboardFilter === "trash" ? isDeleted(rec)
+      : adminDashboardFilter === "archived" ? isArchived(rec)
+      : isActiveDashboardRec(rec);
+    if (!inScope) return false;
+    const haystack = receptionSearchHaystack(rec);
+    return words.every((word) => haystack.includes(word));
+  });
+}
+
+function syncAdminMobileSearchInput() {
+  const input = qs("[data-admin-mobile-search]");
+  if (!input) return;
+  if (input.value !== adminMobileSearch) input.value = adminMobileSearch;
+  qs('[data-action="clear-admin-mobile-search"]')?.classList.toggle("hidden", !adminMobileSearch);
+}
+
+function setAdminMobileSearch(value) {
+  adminMobileSearch = value || "";
+  syncAdminMobileSearchInput();
+  if (qs('[data-section="dashboard"]')?.classList.contains("hidden")) {
+    adminDashboardFilter = "all";
+    adminEmployeeFilter = "";
+    adminLocalArchivePreviewRec = null;
+    showSection("dashboard");
+    pushAdminHash("dashboard");
+  }
+  if (window.innerWidth <= 920 && normalizeSearchText(adminMobileSearch)) {
+    const results = adminMobileSearchResults(state().receptions, []);
+    renderAdminMobileGallery(results);
+    updateTrashBulkControls(results);
+  } else {
+    renderReceptionTable();
+  }
 }
 
 function renderCloudSettings() {
@@ -4483,6 +4529,18 @@ function mobileAdminActionsMenu(rec) {
     </details>`;
 }
 
+const adminMobileIcons = {
+  card: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4m3 0h5"/>',
+  invoice: '<path d="M5 2h9l5 5v15H5V2zm9 0v6h5M8 12h8m-8 4h8"/>',
+  tracking: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="m6 15 4-4 3 2 5-6"/>',
+  folder: '<path d="M3 19V5h7l2 3h9v11H3zm0-7h18"/>',
+  edit: '<path d="m4 20 4-1L20 7l-4-4L4 15zM14 5l5 5"/>'
+};
+
+function adminMobileIcon(name) {
+  return `<svg class="admin-mobile-icon icon-${name}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${adminMobileIcons[name]}</svg>`;
+}
+
 function renderMobileVehicleCard(rec, options = {}) {
   const thumbInfo = dashboardThumbnailInfo(rec);
   const photo = thumbInfo.src;
@@ -4490,41 +4548,38 @@ function renderMobileVehicleCard(rec, options = {}) {
   const status = options.status || rec.status || "EN PROCESO";
   const owner = options.owner || rec.employeeName || "Sin técnico";
   const subtitle = options.subtitle || rec.number || rec.vehicle?.placa || "";
+  const id = esc(rec.id);
   const notificationCount = mobileVehicleNotificationCount(rec);
   const notificationBadge = notificationCount
-    ? `<button type="button" class="mobile-notification-badge" data-action="open-mobile-notification-detail" data-id="${esc(rec.id)}" aria-label="${notificationCount} notificaciones pendientes">${notificationCount}</button>`
+    ? `<button type="button" class="mobile-notification-badge" data-action="open-mobile-notification-detail" data-id="${id}" aria-label="${notificationCount} notificaciones pendientes">${notificationCount}</button>`
     : "";
-  const attrs = options.employee
-    ? `data-action="open-employee-vehicle" data-id="${esc(rec.id)}"`
-    : `data-open-file-row="${esc(rec.id)}"`;
-  const authorizationStatus = mobileAdminAuthorizationStatus(rec);
-  const finalizationButton = !options.employee && finalizationNeedsPublish(rec)
-    ? `<button type="button" class="btn primary mobile-publish-finalization" data-action="publish-finalization" data-id="${esc(rec.id)}">Publicar finalización</button>`
+  const finalizationButton = finalizationNeedsPublish(rec)
+    ? `<button type="button" class="btn primary mobile-publish-finalization" data-action="publish-finalization" data-id="${id}">Publicar finalización</button>`
     : "";
-  const adminActions = options.employee ? "" : mobileAdminActionsMenu(rec);
-  const trashSelector = !options.employee && adminDashboardFilter === "trash"
-    ? `<label class="trash-card-selector" title="Seleccionar ${esc(rec.number || "expediente")}"><input type="checkbox" data-trash-select-id="${esc(rec.id)}" ${trashSelectedIds.has(rec.id) ? "checked" : ""}><span>Seleccionar</span></label>`
+  const trashSelector = adminDashboardFilter === "trash"
+    ? `<label class="trash-card-selector" title="Seleccionar ${esc(rec.number || "expediente")}"><input type="checkbox" data-trash-select-id="${id}" ${trashSelectedIds.has(rec.id) ? "checked" : ""}><span>Seleccionar</span></label>`
     : "";
   return `
-    <article class="mobile-vehicle-card" ${attrs} role="button" tabindex="0">
+    <article class="mobile-vehicle-card admin-mobile-catalog-card">
       ${trashSelector}
       <div class="mobile-vehicle-photo ${photo ? "is-clickable" : "empty"}">
         ${notificationBadge}
-        ${photo ? `<img src="${photo}" alt="${esc(mobileVehicleTitle(rec))}" data-action="open-dashboard-thumbnail" data-id="${esc(rec.id)}" role="button" tabindex="0" title="Ver fotografía en grande">` : `<span>${thumbInfo.status === "missing" ? "Sin fotografía" : thumbInfo.status === "error" ? "Imagen no disponible" : "Cargando imagen…"}</span>`}
+        ${photo ? `<button type="button" class="admin-mobile-photo-button" data-action="open-dashboard-thumbnail" data-id="${id}" title="Ver fotografía en grande" aria-label="Ver fotografía de ${esc(mobileVehicleTitle(rec))}"><img src="${photo}" alt="${esc(mobileVehicleTitle(rec))}"></button>` : `<span>${thumbInfo.status === "missing" ? "Sin fotografía" : thumbInfo.status === "error" ? "Imagen no disponible" : "Cargando imagen…"}</span>`}
+        <button type="button" class="admin-mobile-edit" data-action="open-admin-mobile-tab" data-tab-name="autorización" data-edit-profile="true" data-id="${id}" aria-label="Editar perfil de ${esc(mobileVehicleTitle(rec))}" title="Editar perfil">${adminMobileIcon("edit")}</button>
       </div>
       <div class="mobile-vehicle-info">
         <span class="mobile-vehicle-status ${mobileVehicleStatusClass(status)}">${esc(status)}</span>
-        ${authorizationStatus}
         <strong>${esc(mobileVehicleTitle(rec))}</strong>
         <small>${esc(owner)}</small>
         ${subtitle ? `<em>${esc(subtitle)}</em>` : ""}
-        ${adminVehicleCloudStatus(rec)}
-        ${deadlineMobileGauge(rec)}
         ${finalizationButton}
-        <div class="mobile-vehicle-actions">
-          <button type="button" class="mobile-card-link ${cardBackAvailable ? "" : "disabled"}" data-action="open-mobile-card-photo" data-id="${esc(rec.id)}" ${cardBackAvailable ? "" : "disabled"}>${cardBackAvailable ? "Tarjeta" : "Sin tarjeta"}</button>
+        <div class="mobile-vehicle-actions admin-mobile-card-actions">
+          <button type="button" class="mobile-card-link ${cardBackAvailable ? "" : "disabled"}" data-action="open-mobile-card-photo" data-id="${id}" ${cardBackAvailable ? "" : 'disabled title="Sin tarjeta disponible"'}>${adminMobileIcon("card")}Tarjeta</button>
+          <button type="button" class="mobile-card-link" data-action="open-admin-mobile-tab" data-tab-name="facturas" data-id="${id}">${adminMobileIcon("invoice")}Facturas</button>
+          <button type="button" class="mobile-card-link admin-mobile-long" data-action="open-admin-mobile-tab" data-tab-name="seguimiento" data-id="${id}">${adminMobileIcon("tracking")}Seguimiento</button>
+          <button type="button" class="mobile-card-link admin-mobile-long" data-action="open-admin-mobile-tab" data-tab-name="autorización" data-id="${id}">${adminMobileIcon("folder")}Expediente</button>
         </div>
-        ${adminActions}
+        ${mobileAdminActionsMenu(rec)}
       </div>
     </article>`;
 }
@@ -4565,6 +4620,11 @@ function openMobileNotificationDetail(recId) {
 function renderAdminMobileGallery(records) {
   const host = qs("[data-admin-mobile-gallery]");
   if (!host) return;
+  const result = qs("[data-admin-mobile-result]");
+  if (result) result.textContent = `${records.length} ${records.length === 1 ? "vehículo" : "vehículos"}`;
+  const heading = qs("[data-admin-catalog-heading]");
+  if (heading) heading.textContent = window.innerWidth <= 920 && normalizeSearchText(adminMobileSearch) ? "Resultados de búsqueda" : "Recepciones";
+  syncAdminMobileSearchInput();
   host.innerHTML = records.length
     ? records.map((rec) => renderMobileVehicleCard(rec, {
         owner: rec.employeeName || "Sin técnico",
@@ -4864,8 +4924,9 @@ function renderReceptionTable() {
   })).filter(matchesDashboardQuickSearch);
   syncDashboardQuickSearchInput();
   qsa("[data-admin-search-count]").forEach((input) => { input.value = `${filtered.length} expediente(s)`; });
-  renderAdminMobileGallery(filtered);
-  updateTrashBulkControls(filtered);
+  const mobileFiltered = adminMobileSearchResults(current.receptions, filtered);
+  renderAdminMobileGallery(mobileFiltered);
+  updateTrashBulkControls(window.innerWidth <= 920 ? mobileFiltered : filtered);
   tbody.innerHTML = filtered.map((rec) => `
     <tr class="clickable-row ${String(rec.status || "").toUpperCase() === "FINALIZADO" ? "row-finalized" : ""} ${signatureNeedsAdminReview(rec) ? "row-signature-review" : ""}" data-open-file-row="${rec.id}" tabindex="0" title="Abrir seguimiento">
       <td data-label="Vehículo">${isDeleted(rec) ? `<label class="trash-row-selector"><input type="checkbox" data-trash-select-id="${esc(rec.id)}" ${trashSelectedIds.has(rec.id) ? "checked" : ""}><span>Seleccionar</span></label>` : ""}${finalizationNeedsPublish(rec) ? `<button class="btn primary publish-finalization-btn" data-action="publish-finalization" data-id="${rec.id}" title="Publicar finalización al cliente">Publicar finalización</button>` : ""}<strong>${rec.vehicle.marca} ${rec.vehicle.modelo} ${rec.vehicle.anio}</strong>${receptionNotificationAckCount(rec) ? `<span class="vehicle-notify-count admin-vehicle-notify-count" title="Confirmaciones pendientes">${receptionNotificationAckCount(rec)}</span>` : ""}${signatureNeedsAdminReview(rec) ? `<span class="vehicle-notify-count admin-vehicle-notify-count signature-review-count" title="Firma pendiente de revisión">!</span>` : ""}<br><small>${rec.vehicle.placa}</small>${adminVehicleCloudStatus(rec)}</td>
@@ -5060,7 +5121,7 @@ function applyAdminHashRoute() {
   showSection("dashboard");
 }
 
-function openAdminReceptionFile(id, shouldPush = true) {
+function openAdminReceptionFile(id, shouldPush = true, requestedTab = "") {
   if (!id) return;
   adminLocalArchivePreviewRec = null;
   const current = state();
@@ -5069,7 +5130,7 @@ function openAdminReceptionFile(id, shouldPush = true) {
     return;
   }
   AM_SIMPLE_STORE.setSelectedId(id);
-  const initialTab = window.innerWidth <= 920 ? "" : "seguimiento";
+  const initialTab = requestedTab || (window.innerWidth <= 920 ? "" : "seguimiento");
   if (shouldPush) {
     const hash = initialTab ? `expediente=${encodeURIComponent(id)}&tab=${encodeURIComponent(initialTab)}` : `expediente=${encodeURIComponent(id)}`;
     pushAdminHash(hash);
@@ -5101,7 +5162,15 @@ function showSection(target, options = {}) {
     dashboardFilters.classList.remove("hidden");
   }
   const mobile = qs("[data-mobile-nav]");
-  if (mobile && mobile.querySelector(`option[value="${target}"]`)) mobile.value = target;
+  if (mobile && mobile.querySelector(`option[value="${target}"]`)) {
+    let mobileTarget = target;
+    if (target === "dashboard" && document.body.dataset.page === "admin") {
+      const dashboardValues = { workshop: "workshop-dashboard", finished: "finished-dashboard", archived: "archived-dashboard", trash: "trash-dashboard" };
+      mobileTarget = adminDashboardFilter === "employee" ? `employee-${adminEmployeeFilter}-dashboard` : dashboardValues[adminDashboardFilter] || target;
+      if (!mobile.querySelector(`option[value="${mobileTarget}"]`)) mobileTarget = target;
+    }
+    mobile.value = mobileTarget;
+  }
   if (target === "nube") renderCloudSettings();
 }
 
@@ -6474,7 +6543,9 @@ function handleActions() {
     }
     if (event.target.matches?.("[data-trash-select-all]")) {
       event.stopPropagation();
-      const visibleTrash = applyAdminSearchFilters(state().receptions.filter(isDeleted)).filter(matchesDashboardQuickSearch);
+      const receptions = state().receptions;
+      const desktopTrash = applyAdminSearchFilters(receptions.filter(isDeleted)).filter(matchesDashboardQuickSearch);
+      const visibleTrash = adminMobileSearchResults(receptions, desktopTrash).filter(isDeleted);
       trashSelectedIds = event.target.checked ? new Set(visibleTrash.map((rec) => rec.id)) : new Set();
       renderReceptionTable();
     }
@@ -6810,6 +6881,12 @@ function handleActions() {
     if (action === "import-single-backup") {
       event.preventDefault();
       qs('[data-backup-input="single"]')?.click();
+    }
+    if (action === "clear-admin-mobile-search") {
+      event.preventDefault();
+      setAdminMobileSearch("");
+      qs("[data-admin-mobile-search]")?.focus();
+      return;
     }
     if (action === "clear-admin-search") {
       event.preventDefault();
@@ -7195,6 +7272,23 @@ function handleActions() {
       AM_SIMPLE_STORE.mutate((current) => { current.selectedId = button.dataset.id; });
       renderAdmin();
       toast("Recepción seleccionada.");
+    }
+    if (action === "open-admin-mobile-tab") {
+      event.preventDefault();
+      const tab = button.dataset.tabName;
+      if (!["facturas", "seguimiento", "autorización"].includes(tab)) return;
+      if (!state().receptions.some((rec) => rec.id === button.dataset.id)) {
+        toast("No se encontró el expediente seleccionado.", "danger");
+        return;
+      }
+      openAdminReceptionFile(button.dataset.id, true, tab);
+      if (button.dataset.editProfile === "true") {
+        // Use the original editable profile and original save action.
+        requestAnimationFrame(() => qs("[data-admin-file-vehicle]")?.closest(".panel")?.scrollIntoView({ block: "start" }));
+      } else {
+        window.scrollTo(0, 0);
+      }
+      return;
     }
     if (action === "open-file") {
       event.preventDefault();
@@ -8059,6 +8153,10 @@ function handleActions() {
 
   document.addEventListener("input", (event) => {
     const input = event.target;
+    if (input.matches?.("[data-admin-mobile-search]")) {
+      setAdminMobileSearch(input.value);
+      return;
+    }
     if (input.matches?.("[data-dashboard-quick-search]")) {
       adminDashboardQuickSearch = input.value || "";
       renderReceptionTable();
@@ -8462,6 +8560,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   enableSpanishSpellcheck();
   if (page === "admin") {
     setInterval(refreshAdminDeadlineBadges, 1000);
+    // Keep the desktop table and the mobile trash selection consistent on rotation.
+    window.matchMedia("(max-width: 920px)").addEventListener?.("change", () => renderReceptionTable());
   }
 });
 
