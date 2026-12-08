@@ -234,6 +234,116 @@
     body.employee-invoice-only #workPanel>.body{padding:0}
     body.employee-invoice-only #workDetailsGrid{margin:0}
     #workFolderFacturas>.head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+
+    /* UI móvil del catálogo de empleados: diseño industrial aprobado. Solo presentación. */
+    @media(max-width:900px){
+      body.employee-mobile-catalog #assigned>.panel>.head .employee-main-actions{
+        display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+        width:100%!important;max-width:none!important;gap:8px!important;margin:0!important;
+        align-items:stretch!important;justify-items:stretch!important;
+      }
+      body.employee-mobile-catalog #assigned>.panel>.head .employee-main-actions .employee-main-action{
+        display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;
+        width:100%!important;min-width:0!important;min-height:36px!important;padding:7px 4px!important;
+        border-radius:6px!important;font-size:clamp(10px,3.15vw,13px)!important;line-height:1.15;
+        font-weight:800;color:#f0f2f3!important;white-space:nowrap;
+        border:1px solid var(--catalog-action-edge)!important;
+        background:linear-gradient(180deg,var(--catalog-action-top),var(--catalog-action-bottom))!important;
+        box-shadow:0 2px 0 #080808,inset 0 1px 0 rgba(255,255,255,.09)!important;
+        touch-action:manipulation;
+      }
+      body.employee-mobile-catalog #assigned .employee-action-express{
+        --catalog-action-top:#4a3826;--catalog-action-bottom:#29241e;--catalog-action-edge:#9b7340;
+        --catalog-action-icon:#f1b353;--catalog-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%209l2-3h7l3%203%202%201v5h-3M12%2015h3M8%2015H6v-5l2-1%2012%200%22%2F%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2215%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%2215%22%20r%3D%222%22%2F%3E%3Cpath%20d%3D%22M2%207h4M1%2011h3M2%2016h3%22%2F%3E%3C%2Fsvg%3E");
+      }
+      body.employee-mobile-catalog #assigned .employee-action-workshop{
+        --catalog-action-top:#28483b;--catalog-action-bottom:#1b2d26;--catalog-action-edge:#537c64;
+        --catalog-action-icon:#86d3a4;--catalog-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%2014v5h16v-5M12%203v12m-5-5%205%205%205-5%22%2F%3E%3C%2Fsvg%3E");
+      }
+      body.employee-mobile-catalog #assigned .employee-action-signature{
+        --catalog-action-top:#2b435b;--catalog-action-bottom:#1b2938;--catalog-action-edge:#557b9f;
+        --catalog-action-icon:#91beee;--catalog-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m4%2017%201-5L17%202l5%205L10%2018%204%2020l0-3M14%205l5%205M3%2023h19%22%2F%3E%3C%2Fsvg%3E");
+      }
+      body.employee-mobile-catalog .employee-mobile-gallery{gap:28px 20px}
+      body.employee-mobile-catalog .employee-mobile-card-photo{
+        aspect-ratio:171/200;max-height:280px;
+        grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+      }
+      body.employee-mobile-catalog .employee-mobile-card-photo.photo-zoom{background:#191919}
+      body.employee-mobile-catalog .employee-mobile-card-photo img{
+        width:100%;height:100%;min-width:0;min-height:0;object-fit:contain;object-position:center;
+      }
+      body.employee-mobile-catalog .employee-mobile-card-info{min-width:0}
+      body.employee-mobile-catalog .employee-mobile-card-info b{overflow-wrap:anywhere}
+      body.employee-mobile-catalog .employee-mobile-card-actions{
+        display:flex;flex-wrap:nowrap;gap:7px;
+      }
+      body.employee-mobile-catalog .employee-mobile-card-actions button{
+        display:inline-flex;align-items:center;justify-content:center;gap:4px;
+        min-width:0;min-height:32px;flex:1 1 0;
+        padding:5px 2px;border-radius:6px;
+        font-size:clamp(10px,2.8vw,12px);font-weight:800;white-space:nowrap;
+        background:linear-gradient(180deg,#26292e,#202328)!important;
+        color:#f4f6f8!important;border:1px solid #4a5664!important;
+        box-shadow:0 2px 0 #090909,inset 0 1px 0 rgba(255,255,255,.045);
+        touch-action:manipulation;
+      }
+      body.employee-mobile-catalog .employee-mobile-card-actions .employee-mobile-card-link{
+        --catalog-action-icon:#9bc8f3;--catalog-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%222%22%20y%3D%225%22%20width%3D%2220%22%20height%3D%2214%22%20rx%3D%222%22%2F%3E%3Cpath%20d%3D%22M2%209h20m-16%206h4m3%200h4%22%2F%3E%3C%2Fsvg%3E");
+      }
+      body.employee-mobile-catalog .employee-mobile-card-actions .employee-mobile-invoice-link{
+        --catalog-action-icon:#86d7d1;--catalog-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%202h9l5%205v15H5V2zm9%200v6h5M8%2012h8m-8%204h8%22%2F%3E%3C%2Fsvg%3E");
+      }
+      /* Iconos locales, sin imágenes externas ni solicitudes adicionales. */
+      @supports ((mask-image:url("")) or (-webkit-mask-image:url(""))){
+        body.employee-mobile-catalog .employee-main-actions .employee-main-action::before,
+        body.employee-mobile-catalog .employee-mobile-card-actions button::before{
+          content:"";display:block;flex:0 0 auto;width:14px;height:14px;
+          background:var(--catalog-action-icon);
+          -webkit-mask:var(--catalog-icon) center/contain no-repeat;
+          mask:var(--catalog-icon) center/contain no-repeat;
+          pointer-events:none;
+        }
+        body.employee-mobile-catalog .employee-mobile-card-actions button::before{
+          width:12px;height:12px;
+        }
+      }
+      /* Opción circular: botón oscuro, X roja y lápiz azul; se mantienen sus acciones. */
+      body.employee-mobile-catalog .employee-mobile-card-photo .employee-mobile-delete,
+      body.employee-mobile-catalog .employee-mobile-card-photo .employee-mobile-edit{
+        width:24px;height:24px;min-height:24px;padding:0;top:6px;
+        border-radius:50%;border:1px solid #515861!important;
+        background:#1c1e22!important;
+        display:grid!important;place-items:center;gap:0;
+        box-shadow:0 2px 3px rgba(0,0,0,.55);
+        touch-action:manipulation;
+      }
+      body.employee-mobile-catalog .employee-mobile-card-photo .employee-mobile-delete{
+        left:6px;color:#f18a8d!important;font-size:15px!important;line-height:1;
+      }
+      body.employee-mobile-catalog .employee-mobile-card-photo .employee-mobile-edit{
+        right:6px;color:#a3caef!important;
+      }
+      body.employee-mobile-catalog .employee-mobile-card-photo .employee-mobile-edit svg{width:15px;height:15px;pointer-events:none}
+      /* Amplía el blanco táctil sin agrandar el círculo visible. */
+      body.employee-mobile-catalog .employee-mobile-card-photo .employee-mobile-delete::after,
+      body.employee-mobile-catalog .employee-mobile-card-photo .employee-mobile-edit::after{
+        content:"";position:absolute;inset:-5px;border-radius:50%;
+      }
+      body.employee-mobile-catalog .employee-main-action:focus-visible,
+      body.employee-mobile-catalog .employee-mobile-card-actions button:focus-visible,
+      body.employee-mobile-catalog .employee-mobile-delete:focus-visible,
+      body.employee-mobile-catalog .employee-mobile-edit:focus-visible{outline:2px solid #a8cfff;outline-offset:2px}
+      body.employee-mobile-catalog .employee-main-action:active,
+      body.employee-mobile-catalog .employee-mobile-card-actions button:active{filter:brightness(1.12);transform:translateY(1px)}
+    }
+    @media(max-width:360px){
+      body.employee-mobile-catalog #assigned>.panel>.head .employee-main-actions .employee-main-action{gap:4px!important;font-size:10px!important}
+      body.employee-mobile-catalog .employee-main-actions .employee-main-action::before{width:12px;height:12px}
+      body.employee-mobile-catalog .employee-mobile-card-actions{gap:4px}
+      body.employee-mobile-catalog .employee-mobile-card-actions button{gap:2px;font-size:10px;padding:4px 1px}
+      body.employee-mobile-catalog .employee-mobile-card-actions button::before{width:10px;height:10px}
+    }
 </style>
 </head>
 <body data-page="employee" lang="es" spellcheck="true">
