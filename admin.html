@@ -49,6 +49,10 @@
     @keyframes admin-pulse{0%,100%{opacity:.2;transform:scaleY(1)}50%{opacity:1;transform:scaleY(2)}}
     @media(max-width:600px){.admin-startup{padding:18px}.admin-startup-visual{width:100%;aspect-ratio:1.55;margin-bottom:18px}.admin-startup-logo{width:72%}}
     @media(prefers-reduced-motion:reduce){.admin-startup-circuit .circuit-trace,.admin-startup-circuit .circuit-detail,.admin-startup-circuit .circuit-node,.admin-startup-logo,.admin-startup-logo::before,.admin-startup-logo::after,.admin-startup-logo img,.admin-startup-logo-spark,.admin-startup-scan,.admin-startup-pulses span{animation:none}.admin-startup-circuit .circuit-trace,.admin-startup-circuit .circuit-detail{stroke-dashoffset:0}.admin-startup-scan{top:50%}.admin-startup{transition:none}}
+    .admin-tracking-link{-webkit-touch-callout:none;user-select:none;touch-action:pan-y}
+    .admin-tracking-link-copy{display:flex;justify-content:flex-start;padding-top:6px}
+    .admin-tracking-link-copy .btn{min-height:40px;gap:7px}
+    .admin-tracking-link-copy svg{width:16px;height:16px;flex:none}
   </style>
 </head>
 <body data-page="admin" lang="es" spellcheck="true">
@@ -406,10 +410,15 @@
                     <div class="panel-body form-grid">
                       <div class="field full">
                         <label>Link de seguimiento</label>
-                        <button type="button" class="admin-tracking-link" data-admin-tracking-link data-action="open-admin-tracking-link">seguimiento.html</button>
+                        <div data-admin-tracking-link-area>
+                          <button type="button" class="admin-tracking-link" data-admin-tracking-link data-action="open-admin-tracking-link" aria-expanded="false" aria-controls="admin-tracking-link-copy">seguimiento.html</button>
+                          <div class="admin-tracking-link-copy hidden" id="admin-tracking-link-copy" data-admin-tracking-link-copy>
+                            <button type="button" class="btn" data-action="copy-admin-tracking-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Copiar</button>
+                          </div>
+                        </div>
                       </div>
                       <div class="field"><label>Recepción</label><input data-track-field="receptionDate"></div>
-                      <div class="field"><label>Estimacion de entrega</label><input type="date" data-track-field="deliveryEstimate"></div>
+                      <div class="field"><label>Estimación de entrega</label><input type="date" data-track-field="deliveryEstimate"></div>
                       <div class="field"><label>Vehículo visible</label><input data-track-field="vehicleTitle"></div>
                       <div class="field"><label>Odómetro visible</label><input data-track-field="odometer"></div>
                       <div class="field"><label>Placa visible</label><input data-track-field="plate"></div>
@@ -461,7 +470,7 @@
 <script src="assets/js/data-v4.js?v=v4-stage4-18-5-integrity"></script>
 <script src="assets/js/cloud-sync.js?v=v4-stage4-18-5-integrity"></script>
   <script src="assets/js/store.js?v=v4-stage4-18-5-integrity"></script>
-  <script src="assets/js/app.js?v=v4-admin-mobile-catalog-1"></script>
+  <script src="assets/js/app.js?v=v4-tracking-estimate-1"></script>
 </body>
 </html>
 

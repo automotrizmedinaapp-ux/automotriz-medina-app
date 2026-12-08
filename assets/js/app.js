@@ -634,7 +634,7 @@ function reorderAdminTrackingDraft(rec, from, to) {
 function adminTrackingProfileSnapshot(rec, sourceProfile = trackingProfile(rec)) {
   return {
     receptionDate: sourceProfile.receptionDate || "",
-    deliveryEstimate: sourceProfile.deliveryEstimate || "",
+    deliveryEstimate: normalizeDeliveryEstimate(sourceProfile.deliveryEstimate),
     finalDeliveryDate: sourceProfile.finalDeliveryDate || rec?.finalDelivery?.date || "",
     finalDeliveryTime: sourceProfile.finalDeliveryTime || rec?.finalDelivery?.time || "",
     vehicleTitle: sourceProfile.vehicleTitle || "",
@@ -648,11 +648,16 @@ function createAdminTrackingDraft(rec) {
   const profile = trackingProfile(rec);
   const pending = pendingTracking(rec);
   const savedDraft = rec?.adminTrackingDraft && typeof rec.adminTrackingDraft === "object" ? rec.adminTrackingDraft : null;
-  if (!pending && savedDraft) {
+  // A saved administrator draft is also mirrored into pendingTracking. Recover
+  // its profile for that same submission, not for a newer employee submission.
+  if (savedDraft && (!pending || (pending.editedByAdmin && savedDraft.savedAt === pending.submittedAt))) {
     return {
       id: rec?.id || "",
-      sourcePendingAt: savedDraft.sourcePendingAt || "",
-      profile: { ...adminTrackingProfileSnapshot(rec, profile), ...(savedDraft.profile || {}) },
+      sourcePendingAt: pending?.submittedAt || "",
+      profile: {
+        ...adminTrackingProfileSnapshot(rec, profile), ...(savedDraft.profile || {}),
+        deliveryEstimate: normalizeDeliveryEstimate(savedDraft.profile?.deliveryEstimate ?? profile.deliveryEstimate)
+      },
       progress: Number(savedDraft.progress ?? rec?.progress ?? 0),
       rows: attachClientRequestsToRows(Array.isArray(savedDraft.rows) ? savedDraft.rows : processRowItems(rec), savedDraft.requests || rec?.trackingRequests || []),
       images: Array.isArray(savedDraft.images) ? savedDraft.images : (Array.isArray(rec?.trackingImages) ? rec.trackingImages : []),
@@ -703,7 +708,7 @@ function captureAdminTrackingDraftFromDom(rec) {
   return draft;
 }
 
-function persistAdminTrackingDraft(current, draft, publish = false) {
+function persistAdminTrackingDraft(current, draft, publish = false, saveEstimate = false) {
   const rec = AM_SIMPLE_STORE.selected(current);
   if (!rec) return;
   const profile = trackingProfile(rec);
@@ -754,8 +759,17 @@ function persistAdminTrackingDraft(current, draft, publish = false) {
     rec.employeeDeadlineTokensUsed = 0;
   }
 
+  // The delivery estimate is public metadata, independent of unpublished
+  // rows, progress, and client requests. Only an explicit save or publication
+  // updates it; selecting a date or editing a row does not publish anything.
+  const scheduledFinalDelivery = String(profile.state || "").toUpperCase() === "FINALIZADO"
+    && !!finalDeliverySchedule(rec, profile).date;
+  if (saveEstimate && !scheduledFinalDelivery) {
+    profile.deliveryEstimate = normalizeDeliveryEstimate(draft.profile.deliveryEstimate);
+  }
   if (!publish) return;
   Object.assign(profile, draft.profile);
+  profile.deliveryEstimate = normalizeDeliveryEstimate(draft.profile.deliveryEstimate);
   rec.progress = Number(draft.progress || 0);
   rec.publishedProgress = rec.progress;
   profile.processDetails = rows.map(formatProcessRow).join("\n");
@@ -2066,8 +2080,82 @@ function syncSelectedAdminReceptionToEmployee() {
   if (rec) upsertEmployeeVehicle(employeeVehicleFromReception(rec));
 }
 
+function setAdminTrackingLinkCopyVisible(visible) {
+  const menu = qs("[data-admin-tracking-link-copy]");
+  const link = qs("[data-admin-tracking-link]");
+  if (!menu || !link) return;
+  menu.classList.toggle("hidden", !visible);
+  link.setAttribute("aria-expanded", String(visible));
+}
+
+function initAdminTrackingLinkCopy() {
+  const link = qs("[data-admin-tracking-link]");
+  const area = qs("[data-admin-tracking-link-area]");
+  if (!link || !area || link.dataset.copyReady) return;
+  link.dataset.copyReady = "1";
+  let press = null;
+  let timer = null;
+  const cancel = () => { if (timer != null) clearTimeout(timer); timer = null; press = null; };
+  const openCopy = () => {
+    if (!link.dataset.href) return;
+    link.dataset.suppressClick = "1";
+    setAdminTrackingLinkCopyVisible(true);
+  };
+  link.addEventListener("pointerdown", (event) => {
+    if (event.isPrimary === false || event.button !== 0) return;
+    cancel();
+    delete link.dataset.suppressClick;
+    press = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    timer = setTimeout(() => { timer = null; if (press) openCopy(); }, 550);
+  });
+  document.addEventListener("pointermove", (event) => {
+    if (press && event.pointerId === press.id && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 12) cancel();
+  }, { passive: true });
+  for (const type of ["pointerup", "pointercancel"]) {
+    document.addEventListener(type, (event) => {
+      if (press && event.pointerId === press.id) cancel();
+    }, { passive: true });
+  }
+  document.addEventListener("pointerdown", (event) => {
+    if (!area.contains(event.target)) { cancel(); setAdminTrackingLinkCopyVisible(false); }
+  }, { passive: true });
+  link.addEventListener("contextmenu", (event) => {
+    event.preventDefault();
+    cancel();
+    openCopy();
+  });
+  area.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") { setAdminTrackingLinkCopyVisible(false); link.focus(); }
+    if (event.target !== link) return;
+    if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) {
+      event.preventDefault(); openCopy(); qs('[data-action="copy-admin-tracking-link"]')?.focus();
+    } else if (event.key === "Enter" || event.key === " ") {
+      delete link.dataset.suppressClick;
+    }
+  });
+}
+
+async function copyAdminTrackingLink(href) {
+  if (!href) return false;
+  const text = new URL(href, window.location.href).href;
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch (error) {
+    const field = document.createElement("textarea");
+    field.value = text;
+    field.setAttribute("readonly", "");
+    field.style.cssText = "position:fixed;left:0;top:0;opacity:0;pointer-events:none";
+    document.body.appendChild(field);
+    try { field.select(); field.setSelectionRange(0, text.length); return document.execCommand("copy"); }
+    catch { return false; }
+    finally { field.remove(); }
+  }
+}
+
 async function handleAdminTrackingAction(action, button, event) {
-  if (!["start-dictation", "open-admin-tracking-link", "save-admin-tracking", "save-progress", "admin-add-detail-row", "admin-detail-status", "admin-move-detail-row", "admin-remove-detail-row", "admin-remove-detail-image"].includes(action)) return false;
+  if (!["start-dictation", "open-admin-tracking-link", "copy-admin-tracking-link", "save-admin-tracking", "save-progress", "admin-add-detail-row", "admin-detail-status", "admin-move-detail-row", "admin-remove-detail-row", "admin-remove-detail-image"].includes(action)) return false;
   event.preventDefault();
   event.stopPropagation();
   event.stopImmediatePropagation?.();
@@ -2080,7 +2168,23 @@ async function handleAdminTrackingAction(action, button, event) {
     toast("Seleccione un expediente para modificar seguimiento.", "warn");
     return true;
   }
+  if (action === "copy-admin-tracking-link") {
+    const href = qs("[data-admin-tracking-link]")?.dataset.href || tokenHref("seguimiento.html", rec.trackingToken);
+    const copied = await copyAdminTrackingLink(href);
+    if (copied) {
+      setAdminTrackingLinkCopyVisible(false);
+      toast("Link copiado al portapapeles.", "ok");
+    } else {
+      toast("No se pudo copiar el enlace. Intente nuevamente.", "warn");
+    }
+    return true;
+  }
   if (action === "open-admin-tracking-link") {
+    if (button.dataset.suppressClick === "1") {
+      delete button.dataset.suppressClick;
+      return true;
+    }
+    setAdminTrackingLinkCopyVisible(false);
     const href = button.dataset.href || tokenHref("seguimiento.html", rec.trackingToken);
     if (window.innerWidth <= 920) {
       window.location.assign(href);
@@ -2121,7 +2225,7 @@ async function handleAdminTrackingAction(action, button, event) {
       deliverySchedule = { date: deliveryDate, time: deliveryTime };
     }
     AM_SIMPLE_STORE.mutate((current) => {
-      persistAdminTrackingDraft(current, draft, action === "save-progress");
+      persistAdminTrackingDraft(current, draft, action === "save-progress", action === "save-admin-tracking");
       const updated = current.receptions.find((item) => item.id === rec.id);
       if (deliverySchedule && updated) {
         applyFinalDeliverySchedule(updated, deliverySchedule);
@@ -2874,6 +2978,18 @@ function finalDeliverySchedule(rec, profile = trackingProfile(rec)) {
     date: profile?.finalDeliveryDate || rec?.finalDelivery?.date || "",
     time: profile?.finalDeliveryTime || rec?.finalDelivery?.time || ""
   };
+}
+
+function normalizeDeliveryEstimate(value) {
+  const text = String(value || "").trim();
+  const iso = text.match(/^(\d{4})-(\d{2})-(\d{2})(?:$|T)/);
+  const local = text.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+  const parts = iso ? [iso[1], iso[2], iso[3]] : local ? [local[3], local[2], local[1]] : null;
+  if (!parts) return "";
+  const [year, month, day] = parts.map(Number);
+  const date = new Date(year, month - 1, day, 12);
+  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return "";
+  return `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
 function formatFinalDeliveryDate(value) {
@@ -5653,8 +5769,13 @@ function renderTrackingAdmin() {
   const trackingLink = qs("[data-admin-tracking-link]");
   if (trackingLink) {
     const href = tokenHref("seguimiento.html", rec.trackingToken);
+    if (trackingLink.dataset.href !== href) {
+      setAdminTrackingLinkCopyVisible(false);
+      delete trackingLink.dataset.suppressClick;
+    }
     trackingLink.dataset.href = href;
     trackingLink.textContent = href;
+    initAdminTrackingLinkCopy();
   }
   qsa("[data-track-field]").forEach((input) => {
     input.value = draft.profile[input.dataset.trackField] || "";
@@ -6267,6 +6388,8 @@ function renderTracking() {
   const deliveryDateText = formatFinalDeliveryDate(delivery.date);
   const deliveryTimeText = formatFinalDeliveryTime(delivery.time);
   const hasDeliverySchedule = Boolean(deliveryDateText && deliveryTimeText);
+  const estimatedDate = normalizeDeliveryEstimate(isFinalized && delivery.date ? delivery.date : profile.deliveryEstimate);
+  const estimatedDateText = estimatedDate ? formatFinalDeliveryDate(estimatedDate) : "Por confirmar";
   host.innerHTML = `
     <div class="tracking-brief-notice">
       <strong>Seguimiento en actualización</strong>
@@ -6278,7 +6401,8 @@ function renderTracking() {
     <div class="tracking-vehicle-row">
       <div class="tracking-vehicle-photo">${photoVisual(frontPhoto)}</div>
       <div class="tracking-vehicle-info">
-        <div class="tracking-purple">ESTIMACION DE ENTREGA:</div>
+        <div class="tracking-purple">ESTIMACIÓN DE ENTREGA:</div>
+        <div class="tracking-estimate-date">${estimatedDate ? `<time datetime="${esc(estimatedDate)}">${esc(estimatedDateText)}</time>` : esc(estimatedDateText)}</div>
         <h2>${profile.vehicleTitle}</h2>
         <p>ODOMETRO: ${profile.odometer}</p>
         <p>PLACA:${profile.plate}</p>
@@ -7715,7 +7839,7 @@ function handleActions() {
       }
       const draft = captureAdminTrackingDraftFromDom(selectedRec);
       AM_SIMPLE_STORE.mutate((current) => {
-        persistAdminTrackingDraft(current, draft, false);
+        persistAdminTrackingDraft(current, draft, false, true);
       });
       syncSelectedAdminReceptionToEmployee();
       const saved = await confirmCloudSaved("Seguimiento guardado.", "save-admin-tracking");
@@ -8153,6 +8277,11 @@ function handleActions() {
 
   document.addEventListener("input", (event) => {
     const input = event.target;
+    if (input.matches?.('[data-track-field="deliveryEstimate"]') && document.body.dataset.page === "admin") {
+      const rec = selectedAdminReceptionFromHash();
+      if (rec) ensureAdminTrackingDraft(rec).profile.deliveryEstimate = normalizeDeliveryEstimate(input.value);
+      return;
+    }
     if (input.matches?.("[data-admin-mobile-search]")) {
       setAdminMobileSearch(input.value);
       return;
@@ -8327,6 +8456,11 @@ function handleActions() {
     }
     if (event.target.closest?.("[data-final-delivery-time12]")) {
       syncFinalDelivery12Value();
+      return;
+    }
+    if (event.target.matches('[data-track-field="deliveryEstimate"]') && document.body.dataset.page === "admin") {
+      const rec = selectedAdminReceptionFromHash();
+      if (rec) ensureAdminTrackingDraft(rec).profile.deliveryEstimate = normalizeDeliveryEstimate(event.target.value);
       return;
     }
     if (event.target.matches('[data-track-field="state"]')) {
