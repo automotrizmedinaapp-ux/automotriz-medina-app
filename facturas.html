@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#111111">
+<title>Facturas | Automotriz Medina</title>
+<style>
+:root{color-scheme:dark;--bg:#111;--panel:#1c1e22;--line:#424951;--text:#f2f3f4;--muted:#a6adb5;--teal:#86d7d1;--green:#92dcae;--blue:#a3caef;--red:#f18a8d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input{font:inherit}button{cursor:pointer;touch-action:manipulation}button:disabled{opacity:.55;cursor:default}button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid var(--blue);outline-offset:3px}[hidden]{display:none!important}
+main{width:min(100%,560px);margin:0 auto;padding:16px 14px calc(24px + env(safe-area-inset-bottom));min-height:100dvh}
+header{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;gap:10px;padding:2px 0 14px;border-bottom:1px solid #303030;margin-bottom:18px}
+h1{font-size:23px;display:flex;justify-content:center;align-items:center;gap:9px;margin:0}h2{font-size:17px;text-align:center;margin:12px 0}h3{font-size:16px;margin:0}svg{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}h1 svg{color:var(--teal);width:25px;height:25px}
+.icon-button{display:grid;place-items:center;width:40px;height:40px;background:#202328;color:#ddd;border:1px solid var(--line);border-radius:7px}.icon-button svg{width:21px;height:21px}
+.panel{background:var(--panel);border:1px solid var(--line);padding:18px;border-radius:10px}
+#loginPanel{max-width:440px;margin:40px auto 0}#loginPanel h2{margin:0 0 20px}#loginPanel label{font-weight:650;font-size:13px;display:block;margin:0 0 7px}input[type=password]{width:100%;padding:12px;border:1px solid #535b65;border-radius:6px;background:#15171a;color:#fff;font-size:16px}#loginButton{width:100%;margin-top:15px}
+.action{color:var(--text);border:1px solid #4a5664;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:9px 13px;background:linear-gradient(#292d33,#202328);box-shadow:0 2px 0 #080808;font-weight:700}
+.action.green{background:linear-gradient(#28483b,#1b2d26);border-color:#537c64}.action.green svg{color:var(--green)}.action.blue{background:linear-gradient(#2b435b,#1b2938);border-color:#557b9f}.action.blue svg{color:var(--blue)}
+.context{text-align:center;font-weight:800;letter-spacing:.06em;color:var(--muted);font-size:13px;margin:6px 0 13px}.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 18px}.tabs button{background:#202328;border:1px solid #454d56;border-radius:6px;color:#c3c9ce;font-weight:700;min-height:40px;padding:8px 3px}.tabs button[aria-selected=true]{background:#243d3b;color:#b9efe9;border-color:#5d8e89}
+#vehicleList{display:grid;gap:12px}.vehicle{display:grid;grid-template-columns:44px minmax(0,1fr) 20px;gap:12px;align-items:center;text-align:left;width:100%;background:#202225;color:var(--text);border:1px solid #41464c;border-radius:8px;padding:12px;min-height:65px}.vehicle:hover{border-color:#7293b2}.vehicle-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:7px;background:#292e33;color:var(--blue)}.vehicle-title{font-weight:800;font-size:14px;overflow-wrap:anywhere}.vehicle small{display:block;color:var(--muted);font-size:12px;margin-top:3px;font-weight:500}.vehicle>svg{color:var(--muted);width:19px}
+#selectedVehicle{margin-bottom:15px}.vehicle-meta{color:var(--muted);font-size:13px;margin:5px 0 0}.upload-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0 18px}.upload-actions label{position:relative;cursor:pointer;overflow:hidden}.upload-actions input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}.upload-actions.disabled{opacity:.55;pointer-events:none}
+#invoiceList{display:grid;gap:10px}.invoice-row{background:#1c1e22;border:1px solid var(--line);border-radius:8px;padding:10px;display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;gap:12px}.invoice-thumb{width:92px;height:80px;background:#111;border:1px solid #3b4149;border-radius:6px;display:grid;place-items:center;color:var(--muted);font-size:11px;text-align:center;padding:4px;overflow:hidden}.invoice-thumb img{width:100%;height:100%;object-fit:contain}.invoice-info{display:grid;gap:8px;min-width:0}.invoice-info strong{overflow-wrap:anywhere}.remove{display:inline-flex;justify-content:center;align-items:center;gap:6px;padding:6px 10px;background:#342326;border:1px solid #815054;border-radius:5px;color:#f1a2a4;font-size:12px;font-weight:750;width:max-content;max-width:100%;min-height:34px}.empty{border:1px solid #41464c;background:#1b1d20;border-radius:7px;color:var(--muted);padding:20px;text-align:center}.empty svg{display:block;margin:0 auto 9px;color:var(--teal);width:35px;height:35px}
+#status{font-size:13px;line-height:1.4;text-align:center;color:var(--muted);margin:12px 0;overflow-wrap:anywhere}#status[data-kind=error]{color:#ffabad}#status[data-kind=ok]{color:var(--green)}#status[data-kind=loading]::before{content:'';display:inline-block;width:13px;height:13px;border:2px solid #52615e;border-top-color:var(--teal);border-radius:100%;animation:spin .8s linear infinite;vertical-align:-2px;margin-right:8px}@keyframes spin{to{transform:rotate(360deg)}}
+#retry{margin:12px auto;display:flex}
+dialog{border:1px solid #50565d;border-radius:8px;background:#15171a;color:#fff;width:min(96vw,760px);max-height:95dvh;padding:12px}dialog::backdrop{background:rgba(0,0,0,.85)}dialog .modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}dialog img{display:block;width:100%;max-height:78dvh;object-fit:contain}dialog button{flex:none}
+@media(max-width:350px){main{padding:12px 10px}.vehicle{gap:8px;padding:10px}.invoice-row{grid-template-columns:78px minmax(0,1fr)}.invoice-thumb{width:78px}}
+</style>
+</head>
+<body data-page="facturas">
+<main>
+<header>
+<button class="icon-button" id="back" type="button" aria-label="Volver a vehículos" hidden><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+<span id="backSpacer"></span>
+<h1><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h9l5 5v15H5V2zm9 0v6h5M8 12h8m-8 4h8"/></svg>Facturas</h1>
+<button class="icon-button" id="logout" type="button" aria-label="Cerrar sesión" title="Cerrar sesión" hidden><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5m5 5H3m12-9h5v18h-5"/></svg></button>
+<span id="logoutSpacer"></span>
+</header>
+<section id="loginPanel" class="panel">
+<h2 id="loginTitle">Acceso privado</h2>
+<form id="loginForm">
+<label for="credential">Contraseña</label>
+<input id="credential" type="password" autocomplete="current-password" required placeholder="Ingresá tu contraseña">
+<button class="action green" type="submit" id="loginButton">Ingresar</button>
+</form>
+</section>
+<section id="listPanel" hidden>
+<p class="context" id="employeeName"></p>
+<div class="tabs" id="employeeTabs" role="tablist" aria-label="Empleado" hidden></div>
+<h2>Seleccionar vehículo</h2>
+<div id="vehicleList"></div>
+</section>
+<section id="detailPanel" hidden>
+<div id="selectedVehicle" class="panel"><h3 id="vehicleTitle"></h3><p class="vehicle-meta" id="vehicleMeta"></p></div>
+<h2>Facturas registradas</h2>
+<div class="upload-actions" id="uploads">
+<label class="action green"><svg viewBox="0 0 24 24"><path d="M3 6h4l2-3h6l2 3h4v14H3z"/><circle cx="12" cy="13" r="4"/></svg>Cámara<input id="camera" type="file" accept="image/*" capture="environment" aria-label="Cámara"></label>
+<label class="action blue"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 6-6 4 4 3-3 5 5"/></svg>Galería<input id="gallery" type="file" accept="image/*" multiple aria-label="Galería"></label>
+</div>
+<div id="invoiceList"></div>
+</section>
+<p id="status" role="status" aria-live="polite" hidden></p>
+<button class="action" id="retry" type="button" hidden>Reintentar</button>
+</main>
+<dialog id="imageModal"><div class="modal-head"><strong id="imageTitle"></strong><button class="icon-button" id="closeImage" type="button" aria-label="Cerrar imagen">×</button></div><img id="largeImage" alt="Factura"></dialog>
+<script src="assets/js/cloud-sync.js?v=v4-stage4-18-5-integrity"></script>
+<script>
+(() => {
+'use strict';
+const $=id=>document.getElementById(id);
+const api=window.AM_CLOUD_SYNC;
+const employees={edwin:'Edwin',cristian:'Cristian',rafael:'Rafael'};
+const params=new URLSearchParams(location.search);
+const requested=String(params.get('empleado')||'').trim().toLowerCase();
+const adminMode=!params.has('empleado');
+const validLink=adminMode||Object.hasOwn(employees,requested);
+const activeEmployee=adminMode?'edwin':requested;
+let auth=null, employee=activeEmployee, entries=[], record=null, images=new Map(), failed=new Set();
+let busy=false, generation=0, retryAction=null, view='login';
+const carIcon='<svg viewBox="0 0 24 24"><path d="m5 9 2-5h10l2 5m-15 2h16l1 3v5H3v-5zM5 19v2m14-2v2M7 15h2m6 0h2"/></svg>';
+const arrowIcon='<svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>';
+const docIcon='<svg viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5V2zm9 0v6h5M8 12h8m-8 4h8"/></svg>';
+const clone=o=>JSON.parse(JSON.stringify(o));
+const normalized=s=>String(s||'').trim().toLowerCase();
+const statusText=s=>String(s||'').trim().toUpperCase();
+const isActive=(state,status)=>statusText(state)==='ACTIVE'&&!['FINALIZADO','ENTREGADO','ARCHIVADO','ELIMINADO'].includes(statusText(status));
+const isImage=s=>typeof s==='string'&&/^data:image\/(?:jpeg|jpg|png|webp|gif|bmp|avif|heic|heif);base64,/i.test(s);
+const remote=v=>!!(v&&typeof v==='object'&&v.__amMediaFile===true&&(v.fileId||v.path));
+const keyOf=ref=>String(ref?.fileId||ref?.path||'');
+function sessionValid(){return !!(auth?.session&&(!auth.expiresAt||Date.parse(auth.expiresAt)>Date.now())&&(adminMode?auth.role==='admin':auth.role==='employee'&&normalized(auth.employeeId)===requested))}
+function current(g){return g===generation&&sessionValid()}
+async function call(action,payload={},session=auth){if(!session||!session.session)throw Error('Iniciá sesión nuevamente.');return api.request(action,payload,{session})}
+function status(msg='',kind='',retry=null){$('status').textContent=msg;$('status').dataset.kind=kind;$('status').hidden=!msg;retryAction=retry;$('retry').hidden=!retry}
+function show(next){
+ view=next;$('loginPanel').hidden=next!=='login';$('listPanel').hidden=next!=='list';$('detailPanel').hidden=next!=='detail';
+ $('back').hidden=next!=='detail';$('backSpacer').hidden=next==='detail';$('logout').hidden=next==='login';$('logoutSpacer').hidden=next!=='login';
+ window.scrollTo(0,0);
+}
+function setBusy(value){
+ busy=value;$('loginButton').disabled=value;$('credential').disabled=value;$('back').disabled=value;
+ $('logout').disabled=value;$('camera').disabled=value;$('gallery').disabled=value;$('uploads').classList.toggle('disabled',value);
+ document.querySelectorAll('#employeeTabs button,#vehicleList button,#invoiceList .remove').forEach(b=>b.disabled=value);
+}
+function fail(error, retry=null){status(error?.message||'No se pudo completar la operación. Intentá nuevamente.','error',retry)}
+function clearPrivate(){
+ generation++;entries=[];record=null;images.clear();failed.clear();$('vehicleList').replaceChildren();$('invoiceList').replaceChildren();
+ $('vehicleTitle').textContent='';$('vehicleMeta').textContent='';$('imageTitle').textContent='';
+ if($('imageModal').open)$('imageModal').close();$('largeImage').removeAttribute('src');
+}
+function lock(message=''){
+ clearPrivate();auth=null;employee=activeEmployee;setBusy(false);show('login');$('credential').value='';status(message,message?'error':'');
+}
+function titleOf(r){return String(r.vehicleTitle||[r.vehicle?.marca,r.vehicle?.modelo,r.vehicle?.anio].filter(Boolean).join(' ')||r.number||'Vehículo').toUpperCase()}
+function permitted(r){
+ const owner=normalized(r.employeeId);
+ return Object.hasOwn(employees,owner)&&(adminMode?owner===employee:owner===requested);
+}
+function renderTabs(){
+ $('employeeName').textContent=adminMode?'ADMINISTRADOR':employees[requested].toUpperCase();
+ $('employeeTabs').hidden=!adminMode;$('employeeTabs').replaceChildren();
+ if(!adminMode)return;
+ for(const [id,name] of Object.entries(employees)){
+  const b=document.createElement('button');b.type='button';b.textContent=name;b.setAttribute('role','tab');b.setAttribute('aria-selected',String(id===employee));b.disabled=busy;
+  b.addEventListener('click',()=>{if(busy||!sessionValid())return;employee=id;renderTabs();renderList()});$('employeeTabs').append(b);
+ }
+}
+function renderList(){
+ if(!sessionValid()){lock('La sesión ha caducado.');return}
+ $('vehicleList').replaceChildren();
+ const rows=entries.filter(r=>permitted(r)&&isActive(r.state,r.status));
+ if(!rows.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='No hay vehículos activos.';$('vehicleList').append(empty);return}
+ for(const r of rows){
+  const b=document.createElement('button');b.className='vehicle';b.type='button';
+  const c=document.createElement('span');c.className='vehicle-icon';c.innerHTML=carIcon;
+  const t=document.createElement('span');t.className='vehicle-title';t.textContent=titleOf(r);
+  const small=document.createElement('small');small.textContent=String(r.number||'');t.append(small);
+  const arrow=document.createElement('span');arrow.innerHTML=arrowIcon;b.append(c,t,arrow);
+  b.addEventListener('click',()=>openVehicle(r));b.disabled=busy;$('vehicleList').append(b);
+ }
+}
+async function refreshIndex(){
+ if(!sessionValid()){lock('La sesión ha caducado.');return}
+ const g=++generation;setBusy(true);status('Cargando vehículos…','loading');
+ try{
+  const result=await call('loadIndex');
+  if(!current(g))return;
+  if(!Array.isArray(result.expedientes))throw Error('No se pudo obtener la lista de vehículos.');
+  entries=result.expedientes.filter(r=>r&&r.id&&r.number&&Object.hasOwn(employees,normalized(r.employeeId))&&(adminMode||normalized(r.employeeId)===requested));
+  // Only the summary metadata is retained. No photos, client details, or whole profiles.
+  entries=entries.map(r=>({id:String(r.id),number:String(r.number),employeeId:normalized(r.employeeId),vehicleTitle:String(r.vehicleTitle||''),state:r.state,status:r.status}));
+  renderTabs();renderList();status();
+ }catch(error){if(current(g)){ $('vehicleList').replaceChildren();fail(error,refreshIndex);}}
+ finally{if(g===generation)setBusy(false)}
+}
+async function login(event){
+ event.preventDefault();if(busy||!validLink||!api)return;
+ const credential=$('credential').value;if(!credential)return;
+ setBusy(true);status('Validando contraseña…','loading');
+ try{
+  // Authenticate through the same server actions. Never accept a remembered dashboard session.
+  const result=await api.request(adminMode?'loginAdmin':'loginEmployee',adminMode?{pin:credential,rememberDevice:false}:{employeeId:requested,credential,rememberDevice:false},{public:true});
+  auth={session:result.session,role:result.role,employeeId:result.employeeId,expiresAt:result.expiresAt};
+  if(!sessionValid()){auth=null;throw Error('No se autorizó el acceso a este usuario.')}
+  $('credential').value='';show('list');renderTabs();await refreshIndex();
+ }catch(error){auth=null;show('login');fail(error)}
+ finally{$('credential').value='';setBusy(false)}
+}
+function validateRecord(data,entry){
+ if(!data||typeof data!=='object'||String(data.id)!==String(entry.id)||String(data.number)!==String(entry.number)||!permitted(data)||!isActive(data._storage?.state,data.status)||data.deletedAt||data.archivedAt)throw Error('El vehículo ya no está disponible para este usuario.');
+ if(!Array.isArray(data.invoices))throw Error('No se pudo verificar el listado de facturas.');
+ return data;
+}
+function recordFrom(result){return result?.expediente}
+async function openVehicle(entry){
+ if(busy||!sessionValid()||!permitted(entry)||!isActive(entry.state,entry.status))return;
+ const g=++generation;setBusy(true);status('Abriendo facturas…','loading');
+ try{
+  const result=await call('loadReception',{id:entry.id});
+  if(!current(g))return;
+  record=validateRecord(recordFrom(result),entry);images.clear();failed.clear();
+  $('vehicleTitle').textContent=titleOf(record);$('vehicleMeta').textContent=[employees[normalized(record.employeeId)],record.number].filter(Boolean).join(' · ');
+  show('detail');renderInvoices();status();history.pushState({invoiceDetail:true},'',location.href);
+  hydrateInvoices(g,record);
+ }catch(error){if(current(g))fail(error,()=>openVehicle(entry))}
+ finally{if(g===generation)setBusy(false)}
+}
+function renderInvoices(){
+ if(!record||!sessionValid()||view!=='detail')return;
+ $('invoiceList').replaceChildren();
+ if(!record.invoices.length){const empty=document.createElement('div');empty.className='empty';empty.innerHTML=docIcon;const text=document.createElement('span');text.textContent='Sin facturas registradas para este vehículo.';empty.append(text);$('invoiceList').append(empty);return}
+ for(const [i,invoice] of record.invoices.entries()){
+  const row=document.createElement('article');row.className='invoice-row';const pic=document.createElement('button');pic.className='invoice-thumb';pic.type='button';
+  const raw=invoice?.dataUrl,ref=remote(raw)?keyOf(raw):'',src=isImage(raw)?raw:images.get(ref);
+  const label=String(invoice?.label||('Factura '+(i+1)));
+  pic.setAttribute('aria-label','Ver '+label);
+  if(isImage(src)){const img=document.createElement('img');img.loading='lazy';img.alt=label;img.src=src;pic.append(img);pic.addEventListener('click',()=>openImage(label,src))}
+  else if(ref){pic.textContent=failed.has(ref)?'Reintentar imagen':'Cargando imagen…';pic.addEventListener('click',()=>loadOne(record,raw,generation,true,label))}
+  else{pic.textContent='Sin imagen';pic.disabled=true}
+  const info=document.createElement('div');info.className='invoice-info';const strong=document.createElement('strong');strong.textContent=label;
+  const del=document.createElement('button');del.type='button';del.className='remove';del.textContent='Eliminar factura';del.disabled=busy;del.addEventListener('click',()=>removeInvoice(i));info.append(strong,del);row.append(pic,info);$('invoiceList').append(row);
+ }
+}
+function openImage(label,src){if(!sessionValid()||!isImage(src))return;$('imageTitle').textContent=label;$('largeImage').src=src;if(!$('imageModal').open)$('imageModal').showModal()}
+async function loadOne(rec,ref,g,open=false,label='Factura'){
+ const k=keyOf(ref);
+ if(!current(g)||record!==rec||!k)return;
+ if(images.has(k)){if(open)openImage(label,images.get(k));return}
+ try{const result=await call('loadMedia',{id:rec.id,media:ref});if(!current(g)||record!==rec)return;
+  if(!isImage(result?.media?.dataUrl))throw Error('Imagen no disponible.');
+  images.set(k,result.media.dataUrl);failed.delete(k);renderInvoices();if(open)openImage(label,result.media.dataUrl);
+ }catch(error){if(current(g)&&record===rec){failed.add(k);renderInvoices();if(open)fail(error);}}
+}
+async function hydrateInvoices(g,rec){
+ const refs=new Map();for(const invoice of rec.invoices){const ref=invoice?.dataUrl;if(remote(ref)&&keyOf(ref)&&!images.has(keyOf(ref)))refs.set(keyOf(ref),ref)}
+ const items=[...refs].map(([key,media])=>({id:rec.id,key,media}));
+ for(let i=0;i<items.length;i+=6){
+  if(!current(g)||record!==rec)return;
+  const chunk=items.slice(i,i+6);
+  try{
+   const response=await call('loadMediaBatch',{items:chunk});
+   if(!current(g)||record!==rec)return;
+   for(const item of response.items||[]){const k=String(item.key||item.media?.fileId||'');if(refs.has(k)&&isImage(item.media?.dataUrl))images.set(k,item.media.dataUrl)}
+  }catch{}
+  if(!current(g)||record!==rec)return;
+  for(const item of chunk)if(!images.has(item.key))await loadOne(rec,item.media,g);
+  if(current(g)&&record===rec)renderInvoices();
+ }
+}
+function closeImage(){if($('imageModal').open)$('imageModal').close();$('largeImage').removeAttribute('src')}
+function back(fromHistory=false){
+ if(view!=='detail'||busy)return;
+ generation++;record=null;images.clear();failed.clear();$('invoiceList').replaceChildren();closeImage();show('list');renderTabs();renderList();status();
+ if(!fromHistory&&history.state?.invoiceDetail)history.replaceState({invoiceDetail:false},'',location.href);
+}
+async function logout(){
+ if(busy)return;const old=auth;lock();
+ try{if(old?.session)await call('logout',{},old)}catch{}
+}
+function toData(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(Error('No se pudo leer la imagen.'));r.readAsDataURL(file)})}
+async function compress(file){
+ if(!file||!String(file.type||'').startsWith('image/'))throw Error('Seleccioná una imagen válida.');
+ const src=await toData(file);if(!isImage(src))throw Error('Formato de imagen no compatible.');
+ return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>{try{const canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;canvas.getContext('2d').drawImage(img,0,0);const result=canvas.toDataURL('image/webp',.5);resolve(isImage(result)&&result.length<src.length?result:src)}catch{resolve(src)}};img.onerror=()=>reject(Error('No se pudo abrir esa imagen.'));img.src=src});
+}
+async function commitInvoices(next){
+ if(!record||!sessionValid())throw Error('Iniciá sesión nuevamente.');
+ const old=record,g=generation,version=Number(old._storage?.version);
+ if(!Number.isInteger(version)||version<=0)throw Error('No se pudo verificar la versión actual del expediente. Volvé a abrir el vehículo.');
+ // Same transactional endpoint and optimistic version protection as the dashboard.
+ // Preserve every original field and every existing remote reference; change only invoices.
+ const updated=clone(old);updated.invoices=clone(next);
+ const result=await call('saveReceptionBundle',{expediente:updated,expectedVersion:version});
+ if(!current(g)||record!==old)return;
+ if(result.conflict)throw Error('El expediente cambió. Volvé a abrir el vehículo antes de guardar.');
+ // Once the server confirms, use its canonical saved record (or fetch just this record).
+ let confirmed;
+ try{confirmed=validateRecord(recordFrom(result),old)}
+ catch{
+  try{confirmed=validateRecord(recordFrom(await call('loadReception',{id:old.id})),old)}
+  catch{record=null;images.clear();$('invoiceList').replaceChildren();$('uploads').classList.add('disabled');throw Error('El servidor confirmó el guardado, pero no se pudo recargar. Volvé a la lista antes de seguir.')}
+ }
+ if(!current(g)||record!==old)return;
+ record=confirmed;images.clear();failed.clear();renderInvoices();hydrateInvoices(g,confirmed);
+ status('Cambios guardados.','ok');
+}
+async function addFiles(files){
+ if(!files.length||busy||!record||!sessionValid())return;
+ setBusy(true);status('Preparando factura…','loading');
+ try{
+  const next=clone(record.invoices);let n=next.reduce((m,x)=>Math.max(m,Number(/^Factura\s+(\d+)$/i.exec(String(x.label||''))?.[1]||0)),next.length);
+  for(const file of files){
+   const dataUrl=await compress(file);next.push({label:'Factura '+(++n),dataUrl});
+  }
+  status('Guardando facturas…','loading');await commitInvoices(next);
+ }catch(error){fail(error)}
+ finally{setBusy(false);if(!record){$('camera').disabled=true;$('gallery').disabled=true;$('uploads').classList.add('disabled')}}
+}
+async function removeInvoice(index){
+ if(busy||!record||!sessionValid()||!record.invoices[index]||!confirm('¿Desea eliminar esta factura?'))return;
+ const next=clone(record.invoices);next.splice(index,1);setBusy(true);status('Eliminando factura…','loading');
+ try{await commitInvoices(next)}catch(error){fail(error)}
+ finally{setBusy(false);if(!record){$('camera').disabled=true;$('gallery').disabled=true;$('uploads').classList.add('disabled')}}
+}
+$('loginTitle').textContent=validLink?(adminMode?'Administrador':employees[requested]):'Enlace no válido';
+$('loginForm').addEventListener('submit',login);$('back').addEventListener('click',()=>back());$('logout').addEventListener('click',logout);
+$('closeImage').addEventListener('click',closeImage);$('imageModal').addEventListener('close',()=>$('largeImage').removeAttribute('src'));
+$('retry').addEventListener('click',()=>{if(!busy&&retryAction)retryAction()});
+for(const id of ['camera','gallery'])$(id).addEventListener('change',event=>{const files=[...event.target.files];event.target.value='';addFiles(files)});
+window.addEventListener('popstate',()=>{if(view==='detail'){if(busy)history.pushState({invoiceDetail:true},'',location.href);else back(true)}});
+window.addEventListener('pageshow',event=>{if(event.persisted)lock()});
+history.replaceState({invoiceDetail:false},'',location.href);
+show('login');
+if(!validLink||!api){$('loginForm').hidden=true;status(!validLink?'Utilizá el enlace asignado a tu usuario.':'No se pudo cargar el acceso seguro. Recargá la página.','error')}
+})();
+</script>
+</body>
+</html>
