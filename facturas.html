@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#111111">
+<meta name="am-module-version" content="facturas-v3-remembered">
 <title>Facturas | Automotriz Medina</title>
 <style>
 :root{color-scheme:dark;--bg:#111;--panel:#1c1e22;--line:#424951;--text:#f2f3f4;--muted:#a6adb5;--teal:#86d7d1;--green:#92dcae;--blue:#a3caef;--red:#f18a8d}
@@ -75,6 +76,8 @@ const requested=String(params.get('empleado')||'').trim().toLowerCase();
 const adminMode=!params.has('empleado');
 const validLink=adminMode||Object.hasOwn(employees,requested);
 const activeEmployee=adminMode?'edwin':requested;
+const requiredRole=adminMode?'admin':'employee';
+const requiredEmployee=adminMode?'':requested;
 let auth=null, employee=activeEmployee, entries=[], record=null, images=new Map(), failed=new Set();
 let busy=false, generation=0, retryAction=null, view='login';
 const carIcon='<svg viewBox="0 0 24 24"><path d="m5 9 2-5h10l2 5m-15 2h16l1 3v5H3v-5zM5 19v2m14-2v2M7 15h2m6 0h2"/></svg>';
@@ -89,7 +92,20 @@ const remote=v=>!!(v&&typeof v==='object'&&v.__amMediaFile===true&&(v.fileId||v.
 const keyOf=ref=>String(ref?.fileId||ref?.path||'');
 function sessionValid(){return !!(auth?.session&&(!auth.expiresAt||Date.parse(auth.expiresAt)>Date.now())&&(adminMode?auth.role==='admin':auth.role==='employee'&&normalized(auth.employeeId)===requested))}
 function current(g){return g===generation&&sessionValid()}
-async function call(action,payload={},session=auth){if(!session||!session.session)throw Error('Iniciá sesión nuevamente.');return api.request(action,payload,{session})}
+function isSessionError(error){
+ const msg=String(error?.message||error||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ return /(?:sesion|session|token).*(?:expir|venc|caduc|invalid|no valid|revoc|no exist|no encontr|requerid|obligatori)|(?:invalid|expired|revoked).*(?:session|token)|(?:no hay|falta|inicia|iniciar|inicie|iniciar sesion|inicie sesion).*sesion|(?:http\s*401|unauthenticated|unauthorized|no autenticad)/.test(msg);
+}
+function invalidateSession(message){
+ // Clear only the current role's stored token; never touch other employees' sessions.
+ try{api.clearSession?.(requiredRole,requiredEmployee)}catch{}
+ lock(message||'La sesión ha caducado. Ingresá tu contraseña nuevamente.');
+}
+async function call(action,payload={},session=auth){
+ if(!session||!session.session)throw Error('Iniciá sesión nuevamente.');
+ try{return await api.request(action,payload,{session})}
+ catch(error){if(session===auth&&(!sessionValid()||isSessionError(error)))invalidateSession();throw error}
+}
 function status(msg='',kind='',retry=null){$('status').textContent=msg;$('status').dataset.kind=kind;$('status').hidden=!msg;retryAction=retry;$('retry').hidden=!retry}
 function show(next){
  view=next;$('loginPanel').hidden=next!=='login';$('listPanel').hidden=next!=='list';$('detailPanel').hidden=next!=='detail';
@@ -125,7 +141,7 @@ function renderTabs(){
  }
 }
 function renderList(){
- if(!sessionValid()){lock('La sesión ha caducado.');return}
+ if(!sessionValid()){invalidateSession();return}
  $('vehicleList').replaceChildren();
  const rows=entries.filter(r=>permitted(r)&&isActive(r.state,r.status));
  if(!rows.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='No hay vehículos activos.';$('vehicleList').append(empty);return}
@@ -139,7 +155,7 @@ function renderList(){
  }
 }
 async function refreshIndex(){
- if(!sessionValid()){lock('La sesión ha caducado.');return}
+ if(!sessionValid()){invalidateSession();return}
  const g=++generation;setBusy(true);status('Cargando vehículos…','loading');
  try{
   const result=await call('loadIndex');
@@ -157,10 +173,11 @@ async function login(event){
  const credential=$('credential').value;if(!credential)return;
  setBusy(true);status('Validando contraseña…','loading');
  try{
-  // Authenticate through the same server actions. Never accept a remembered dashboard session.
-  const result=await api.request(adminMode?'loginAdmin':'loginEmployee',adminMode?{pin:credential,rememberDevice:false}:{employeeId:requested,credential,rememberDevice:false},{public:true});
+  // Request a remembered, revocable session token from the existing backend; never save the password.
+  const result=await api.request(adminMode?'loginAdmin':'loginEmployee',adminMode?{pin:credential,rememberDevice:true}:{employeeId:requested,credential,rememberDevice:true},{public:true});
   auth={session:result.session,role:result.role,employeeId:result.employeeId,expiresAt:result.expiresAt};
   if(!sessionValid()){auth=null;throw Error('No se autorizó el acceso a este usuario.')}
+  api.setSession?.(result);
   $('credential').value='';show('list');renderTabs();await refreshIndex();
  }catch(error){auth=null;show('login');fail(error)}
  finally{$('credential').value='';setBusy(false)}
@@ -283,10 +300,18 @@ $('closeImage').addEventListener('click',closeImage);$('imageModal').addEventLis
 $('retry').addEventListener('click',()=>{if(!busy&&retryAction)retryAction()});
 for(const id of ['camera','gallery'])$(id).addEventListener('change',event=>{const files=[...event.target.files];event.target.value='';addFiles(files)});
 window.addEventListener('popstate',()=>{if(view==='detail'){if(busy)history.pushState({invoiceDetail:true},'',location.href);else back(true)}});
-window.addEventListener('pageshow',event=>{if(event.persisted)lock()});
+async function restoreRememberedSession(){
+ if(!validLink||!api)return;
+ try{auth=api.session?.(requiredRole,requiredEmployee)||null}catch{auth=null}
+ if(!sessionValid()){auth=null;show('login');return}
+ clearPrivate();employee=activeEmployee;show('list');renderTabs();
+ // Verify the token with the server as part of the lightweight index request.
+ await refreshIndex();
+}
+window.addEventListener('pageshow',event=>{if(event.persisted){lock();restoreRememberedSession()}});
 history.replaceState({invoiceDetail:false},'',location.href);
 show('login');
-if(!validLink||!api){$('loginForm').hidden=true;status(!validLink?'Utilizá el enlace asignado a tu usuario.':'No se pudo cargar el acceso seguro. Recargá la página.','error')}
+if(!validLink||!api){$('loginForm').hidden=true;status(!validLink?'Utilizá el enlace asignado a tu usuario.':'No se pudo cargar el acceso seguro. Recargá la página.','error')}else restoreRememberedSession();
 })();
 </script>
 </body>
