@@ -34,8 +34,7 @@ dialog{border:1px solid #50565d;border-radius:8px;background:#15171a;color:#fff;
 <button class="icon-button" id="back" type="button" aria-label="Volver a vehículos" hidden><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
 <span id="backSpacer"></span>
 <h1><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h9l5 5v15H5V2zm9 0v6h5M8 12h8m-8 4h8"/></svg>Facturas</h1>
-<button class="icon-button" id="logout" type="button" aria-label="Cerrar sesión" title="Cerrar sesión" hidden><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5m5 5H3m12-9h5v18h-5"/></svg></button>
-<span id="logoutSpacer"></span>
+<span aria-hidden="true"></span>
 </header>
 <section id="loginPanel" class="panel">
 <h2 id="loginTitle">Acceso privado</h2>
@@ -94,12 +93,12 @@ async function call(action,payload={},session=auth){if(!session||!session.sessio
 function status(msg='',kind='',retry=null){$('status').textContent=msg;$('status').dataset.kind=kind;$('status').hidden=!msg;retryAction=retry;$('retry').hidden=!retry}
 function show(next){
  view=next;$('loginPanel').hidden=next!=='login';$('listPanel').hidden=next!=='list';$('detailPanel').hidden=next!=='detail';
- $('back').hidden=next!=='detail';$('backSpacer').hidden=next==='detail';$('logout').hidden=next==='login';$('logoutSpacer').hidden=next!=='login';
+ $('back').hidden=next!=='detail';$('backSpacer').hidden=next==='detail';
  window.scrollTo(0,0);
 }
 function setBusy(value){
  busy=value;$('loginButton').disabled=value;$('credential').disabled=value;$('back').disabled=value;
- $('logout').disabled=value;$('camera').disabled=value;$('gallery').disabled=value;$('uploads').classList.toggle('disabled',value);
+ $('camera').disabled=value;$('gallery').disabled=value;$('uploads').classList.toggle('disabled',value);
  document.querySelectorAll('#employeeTabs button,#vehicleList button,#invoiceList .remove').forEach(b=>b.disabled=value);
 }
 function fail(error, retry=null){status(error?.message||'No se pudo completar la operación. Intentá nuevamente.','error',retry)}
@@ -233,10 +232,6 @@ function back(fromHistory=false){
  generation++;record=null;images.clear();failed.clear();$('invoiceList').replaceChildren();closeImage();show('list');renderTabs();renderList();status();
  if(!fromHistory&&history.state?.invoiceDetail)history.replaceState({invoiceDetail:false},'',location.href);
 }
-async function logout(){
- if(busy)return;const old=auth;lock();
- try{if(old?.session)await call('logout',{},old)}catch{}
-}
 function toData(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(Error('No se pudo leer la imagen.'));r.readAsDataURL(file)})}
 async function compress(file){
  if(!file||!String(file.type||'').startsWith('image/'))throw Error('Seleccioná una imagen válida.');
@@ -283,7 +278,7 @@ async function removeInvoice(index){
  finally{setBusy(false);if(!record){$('camera').disabled=true;$('gallery').disabled=true;$('uploads').classList.add('disabled')}}
 }
 $('loginTitle').textContent=validLink?(adminMode?'Administrador':employees[requested]):'Enlace no válido';
-$('loginForm').addEventListener('submit',login);$('back').addEventListener('click',()=>back());$('logout').addEventListener('click',logout);
+$('loginForm').addEventListener('submit',login);$('back').addEventListener('click',()=>back());
 $('closeImage').addEventListener('click',closeImage);$('imageModal').addEventListener('close',()=>$('largeImage').removeAttribute('src'));
 $('retry').addEventListener('click',()=>{if(!busy&&retryAction)retryAction()});
 for(const id of ['camera','gallery'])$(id).addEventListener('change',event=>{const files=[...event.target.files];event.target.value='';addFiles(files)});
