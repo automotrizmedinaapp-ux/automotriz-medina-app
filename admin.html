@@ -56,6 +56,19 @@
     .admin-delivery-estimate-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
     .admin-delivery-estimate-controls input{width:100%;min-width:0}
     .admin-delivery-estimate-controls .btn{white-space:nowrap;padding-inline:10px}
+    /* Selección múltiple para enviar a papelera, separada de la eliminación definitiva. */
+    [data-bulk-move-toolbar] { background: var(--surface-2); align-items: center; }
+    [data-bulk-move-controls] { flex: 1 1 auto; min-width: 0; }
+    [data-bulk-move-count] { font-size: 13px; font-weight: 750; }
+    @media (max-width: 920px) {
+      body[data-page="admin"] [data-bulk-move-toolbar] {
+        background: #252b33; color: #f3f6fa; border-color: #4a5664;
+        padding: 10px; gap: 8px; position: static;
+      }
+      body[data-page="admin"] [data-bulk-move-toolbar] .trash-select-all { color: inherit; }
+      body[data-page="admin"] [data-bulk-move-toolbar] .btn { width: 100%; }
+      body[data-page="admin"] [data-bulk-move-controls] { width: 100%; justify-content: space-between; gap: 8px; }
+    }
   </style>
 </head>
 <body data-page="admin" lang="es" spellcheck="true">
@@ -171,6 +184,14 @@
               <label class="trash-select-all"><input type="checkbox" data-trash-select-all> Seleccionar todos</label>
               <span data-trash-selected-count>0 seleccionados</span>
               <button type="button" class="btn danger" data-action="purge-selected-trash" disabled>Eliminar seleccionados</button>
+            </div>
+            <div class="trash-bulk-toolbar hidden" data-bulk-move-toolbar>
+              <button type="button" class="btn" data-action="toggle-bulk-move" aria-expanded="false" aria-controls="admin-bulk-move-controls">Seleccionar perfiles</button>
+              <div id="admin-bulk-move-controls" class="btn-row hidden" data-bulk-move-controls>
+                <label class="trash-select-all"><input type="checkbox" data-bulk-move-all> Seleccionar todos</label>
+                <span data-bulk-move-count aria-live="polite">0 seleccionados</span>
+                <button type="button" class="btn danger" data-action="move-selected-to-trash" disabled>Mover seleccionados a papelera</button>
+              </div>
             </div>
             <div class="admin-mobile-result" data-admin-mobile-result aria-live="polite"></div>
             <div class="mobile-vehicle-gallery" data-admin-mobile-gallery></div>
@@ -473,7 +494,7 @@
 <script src="assets/js/data-v4.js?v=v4-stage4-18-5-integrity"></script>
 <script src="assets/js/cloud-sync.js?v=v4-stage4-18-5-integrity"></script>
   <script src="assets/js/store.js?v=v4-stage4-18-5-integrity"></script>
-  <script src="assets/js/app.js?v=v4-tracking-estimate-2"></script>
+  <script src="assets/js/app.js?v=v4-admin-bulk-trash-1"></script>
 </body>
 </html>
 
