@@ -1905,3 +1905,116 @@ body[data-page="client"] [data-client-terms-panel] .terms-accept {
     top: 7px; left: 7px; padding: 3px 4px; gap: 3px; font-size: 10px;
   }
 }
+
+
+/* Expediente móvil: el ancho del viewport manda, no el ancho intrínseco del contenido. */
+@media (max-width: 920px) {
+  body[data-page="admin"].admin-mobile-folder,
+  body[data-page="admin"].admin-mobile-folder .app-shell {
+    box-sizing: border-box;
+    width: 100vw;
+    max-width: 100%;
+    min-width: 0;
+  }
+  body[data-page="admin"].admin-mobile-folder :is(.main, .content, [data-section="expediente"], [data-admin-file-panel], [data-admin-file-panel] > .panel-body, [data-section="expediente"] [data-tab].active) {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    max-inline-size: 100vw;
+  }
+  body[data-page="admin"].admin-mobile-folder .content {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: 0;
+    contain: inline-size;
+  }
+  body[data-page="admin"] [data-section="expediente"] [data-tab="autorización"] {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    contain: inline-size;
+  }
+  body[data-page="admin"] [data-tab="autorización"] :is(.grid, .form-grid, .field, .authorization-action-buttons) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-columns: minmax(0, 1fr);
+  }
+  body[data-page="admin"] [data-tab="autorización"] :is(.grid, .form-grid, .field, .panel, .panel-body, .notice, .metric, .terms-box, .signature-preview, .check-grid, .check-item, .photo-grid, .photo-card, .btn-row, [data-admin-file-links], [data-admin-authorization-view]) {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+  body[data-page="admin"] [data-tab="autorización"] :is(.grid, .form-grid, .field, .panel-header, .check-item, .photo-card, .btn-row) > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+  body[data-page="admin"] [data-tab="autorización"] .panel-header {
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+  body[data-page="admin"] [data-tab="autorización"] :is(.panel-header p, .panel-header h3, .notice, .metric, .terms-box, .check-item strong, label, .btn, .pill) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+  body[data-page="admin"] [data-tab="autorización"] [data-admin-file-links] .notice {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  body[data-page="admin"] [data-tab="autorización"] [data-admin-file-links] .notice br {
+    display: none;
+  }
+  body[data-page="admin"] [data-tab="autorización"] [data-admin-file-links] a {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    margin-bottom: 8px;
+  }
+  body[data-page="admin"] [data-tab="autorización"] :is(input, select, textarea, img, .btn, .pill, .action-menu) {
+    min-width: 0;
+    max-width: 100%;
+  }
+  body[data-page="admin"] [data-tab="autorización"] .check-item > input[type="checkbox"] {
+    flex: 0 0 16px;
+  }
+  body[data-page="admin"] [data-tab="autorización"] .check-item > div {
+    flex: 1 1 0%;
+  }
+  body[data-page="admin"] [data-tab="autorización"] .action-menu-list {
+    max-width: min(320px, calc(100vw - 32px));
+  }
+  body[data-page="admin"] [data-tab="autorización"] textarea {
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+  }
+}
+@media (max-width: 560px) {
+  body[data-page="admin"] [data-tab="autorización"] .panel-header > div,
+  body[data-page="admin"] [data-tab="autorización"] .action-menu-list {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+  body[data-page="admin"] [data-tab="autorización"] :is(.photo-card, .photo-grid, .check-grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body[data-page="admin"] [data-tab="autorización"] .panel-body {
+    padding-inline: clamp(10px, 3.5vw, 14px);
+  }
+  body[data-page="admin"] [data-tab="autorización"] .admin-mobile-save-profile {
+    width: calc(100% - 24px);
+    max-width: calc(100% - 24px);
+  }
+  body[data-page="admin"] [data-tab="autorización"] .photo-card .field {
+    width: 100%;
+  }
+}
