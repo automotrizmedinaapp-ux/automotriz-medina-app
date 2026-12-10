@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="apple-touch-icon" href="automotriz-medina-logo.png">
   <title>Administrador - AM Recepción Símple</title>
-  <link rel="stylesheet" href="assets/css/styles.css?v=v4-admin-mobile-catalog-1">
+  <link rel="stylesheet" href="assets/css/styles.css?v=v4-admin-expediente-width-2">
   <script defer src="pwa-register.js?v=v4-stage4-18-5-integrity"></script>
   <style>
     .admin-startup{position:fixed;inset:0;z-index:10000;display:grid;grid-template-rows:1fr;min-height:100vh;min-height:100dvh;padding:clamp(20px,4vw,42px);overflow:hidden;background:#07131c;color:#f4fbff;font-family:Inter,"Segoe UI",Arial,sans-serif;isolation:isolate;transition:opacity .52s ease,visibility .52s ease}
@@ -56,57 +56,6 @@
     .admin-delivery-estimate-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
     .admin-delivery-estimate-controls input{width:100%;min-width:0}
     .admin-delivery-estimate-controls .btn{white-space:nowrap;padding-inline:10px}
-    /* Ajuste de ancho y lectura: expediente del administrador en móvil. */
-    @media (max-width: 920px) {
-      body[data-page="admin"] [data-section="expediente"],
-      body[data-page="admin"] [data-section="expediente"] [data-admin-file-panel],
-      body[data-page="admin"] [data-section="expediente"] [data-admin-file-panel] > .panel-body,
-      body[data-page="admin"] [data-section="expediente"] [data-tab="autorización"] {
-        min-width: 0;
-        max-width: 100%;
-      }
-      body[data-page="admin"] [data-section="expediente"] [data-tab="autorización"] {
-        overflow-wrap: anywhere;
-        word-break: normal;
-      }
-      body[data-page="admin"] [data-tab="autorización"] :is(.grid, .form-grid, .field, .authorization-action-buttons) {
-        grid-template-columns: minmax(0, 1fr);
-      }
-      body[data-page="admin"] [data-tab="autorización"] :is(.grid, .form-grid, .field, .panel, .panel-body, .notice, .metric, .terms-box, .signature-preview, .check-grid, .check-item, .photo-grid, .photo-card, .btn-row),
-      body[data-page="admin"] [data-tab="autorización"] :is(.grid, .form-grid, .field, .panel-header, .check-item, .photo-card, .btn-row) > * {
-        min-width: 0;
-        max-width: 100%;
-      }
-      body[data-page="admin"] [data-tab="autorización"] [data-admin-file-links] a {
-        overflow-wrap: anywhere;
-        white-space: normal;
-      }
-      body[data-page="admin"] [data-tab="autorización"] :is(input, select, textarea, img) {
-        min-width: 0;
-        max-width: 100%;
-      }
-      body[data-page="admin"] [data-tab="autorización"] .check-item > input[type="checkbox"] {
-        flex: 0 0 16px;
-      }
-      body[data-page="admin"] [data-tab="autorización"] :is(.btn, .pill) {
-        min-width: 0;
-        max-width: 100%;
-        white-space: normal;
-        overflow-wrap: anywhere;
-      }
-      body[data-page="admin"] [data-tab="autorización"] .action-menu-list {
-        max-width: min(320px, calc(100vw - 32px));
-      }
-    }
-    @media (max-width: 560px) {
-      body[data-page="admin"] [data-tab="autorización"] .action-menu-list {
-        min-width: 0;
-        max-width: 100%;
-      }
-      body[data-page="admin"] [data-tab="autorización"] .photo-card {
-        grid-template-columns: minmax(0, 1fr);
-      }
-    }
   </style>
 </head>
 <body data-page="admin" lang="es" spellcheck="true">
