@@ -69,6 +69,46 @@
       body[data-page="admin"] [data-bulk-move-toolbar] .btn { width: 100%; }
       body[data-page="admin"] [data-bulk-move-controls] { width: 100%; justify-content: space-between; gap: 8px; }
     }
+    /* Dashboard móvil: accesos compactos en grafito y cobre. */
+    @media (max-width: 920px) {
+      body[data-page="admin"] [data-section="dashboard"] > .admin-dashboard-catalog > .panel-header > div { display: none; }
+      body[data-page="admin"] [data-section="dashboard"] > .admin-dashboard-catalog:has(> [data-bulk-move-toolbar]:not(.hidden)) {
+        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 10px; row-gap: 8px; align-items: start;
+      }
+      body[data-page="admin"] [data-section="dashboard"] > .admin-dashboard-catalog:has(> [data-bulk-move-toolbar]:not(.hidden)) > * { grid-column: 1 / -1; min-width: 0; }
+      body[data-page="admin"] [data-section="dashboard"] > .admin-dashboard-catalog:has(> [data-bulk-move-toolbar]:not(.hidden)) > .panel-header,
+      body[data-page="admin"] [data-section="dashboard"] > .admin-dashboard-catalog:has(> [data-bulk-move-toolbar]:not(.hidden)) > [data-bulk-move-toolbar]:not(.hidden) { display: contents; }
+      body[data-page="admin"] [data-section="dashboard"] > .admin-dashboard-catalog > .panel-header .dashboard-reception-link,
+      body[data-page="admin"] [data-section="dashboard"] > .admin-dashboard-catalog > [data-bulk-move-toolbar] [data-action="toggle-bulk-move"] {
+        display: flex; align-items: center; justify-content: center;
+        gap: 7px; width: 100%; min-width: 0; min-height: 46px;
+        box-sizing: border-box; padding: 8px 6px; margin: 0;
+        border-radius: 8px; font-size: 13px; font-weight: 650;
+        line-height: 1.18; text-align: center; text-transform: none;
+        text-decoration: none; white-space: normal; box-shadow: 0 2px 5px rgba(0,0,0,.22);
+      }
+      body[data-page="admin"] [data-section="dashboard"] > .admin-dashboard-catalog > .panel-header .dashboard-reception-link { max-width: 320px; background: #342B24; border: 1px solid #956A40; color: #F0DECB; }
+      body[data-page="admin"] [data-section="dashboard"] > .admin-dashboard-catalog > [data-bulk-move-toolbar] [data-action="toggle-bulk-move"] { background: #25282C; border: 1px solid #454B51; color: #E8E9EB; }
+      body[data-page="admin"] [data-section="dashboard"] > .admin-dashboard-catalog:has(> [data-bulk-move-toolbar]:not(.hidden)) > .panel-header .dashboard-reception-link { grid-column: 1; grid-row: 1; max-width: none; }
+      body[data-page="admin"] [data-section="dashboard"] > .admin-dashboard-catalog > [data-bulk-move-toolbar] [data-action="toggle-bulk-move"] { grid-column: 2; grid-row: 1; }
+      body[data-page="admin"] [data-section="dashboard"] > .admin-dashboard-catalog > .panel-header .dashboard-reception-link::before,
+      body[data-page="admin"] [data-section="dashboard"] > .admin-dashboard-catalog > [data-bulk-move-toolbar] [data-action="toggle-bulk-move"]::before {
+        content: ""; display: block; background-repeat: no-repeat; background-position: center; background-size: contain;
+      }
+      body[data-page="admin"] [data-section="dashboard"] > .admin-dashboard-catalog > .panel-header .dashboard-reception-link::before { flex: 0 0 25px; height: 24px; background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2026%2024%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23E1B47B%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%229%22%20cy%3D%226%22%20r%3D%224%22%2F%3E%3Cpath%20d%3D%22M1%2021v-3a8%208%200%200%201%2016%200v3M19%203a4%204%200%200%201%200%208m1%203a6%206%200%200%201%205%206%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); }
+      body[data-page="admin"] [data-section="dashboard"] > .admin-dashboard-catalog > [data-bulk-move-toolbar] [data-action="toggle-bulk-move"]::before { flex: 0 0 19px; height: 20px; background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-1%20-1%2020%2020%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23B4BBC2%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%200H0v6m12-6h6v6M0%2012v6h6m12-6v6h-6m-8-9%203%203%206-7%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); }
+      body[data-page="admin"] [data-section="dashboard"] > .admin-dashboard-catalog > .panel-header .dashboard-reception-link:hover, body[data-page="admin"] [data-section="dashboard"] > .admin-dashboard-catalog > .panel-header .dashboard-reception-link:active { background: #423327; border-color: #B3895F; color: #F0DECB; }
+      body[data-page="admin"] [data-section="dashboard"] > .admin-dashboard-catalog > [data-bulk-move-toolbar] [data-action="toggle-bulk-move"]:hover:not(:disabled), body[data-page="admin"] [data-section="dashboard"] > .admin-dashboard-catalog > [data-bulk-move-toolbar] [data-action="toggle-bulk-move"][aria-expanded="true"] { background: #30353A; border-color: #68737D; color: #E8E9EB; }
+      body[data-page="admin"] [data-section="dashboard"] > .admin-dashboard-catalog > .panel-header .dashboard-reception-link:focus-visible, body[data-page="admin"] [data-section="dashboard"] > .admin-dashboard-catalog > [data-bulk-move-toolbar] [data-action="toggle-bulk-move"]:focus-visible { outline: 2px solid #E1B47B; outline-offset: 2px; }
+      body[data-page="admin"] [data-section="dashboard"] > .admin-dashboard-catalog:has(> [data-bulk-move-toolbar]:not(.hidden)) > [data-bulk-move-toolbar] > [data-bulk-move-controls] {
+        grid-column: 1 / -1; grid-row: 2; min-width: 0; box-sizing: border-box;
+        padding: 10px; border: 1px solid #454B51; border-radius: 8px; background: #25282C; color: #E8E9EB;
+      }
+    }
+    @media (max-width: 374px) {
+      body[data-page="admin"] [data-section="dashboard"] > .admin-dashboard-catalog > .panel-header .dashboard-reception-link, body[data-page="admin"] [data-section="dashboard"] > .admin-dashboard-catalog > [data-bulk-move-toolbar] [data-action="toggle-bulk-move"] { gap: 5px; font-size: 12px; padding-inline: 4px; }
+    }
   </style>
 </head>
 <body data-page="admin" lang="es" spellcheck="true">
@@ -178,8 +218,8 @@
               </div>
             </div>
           </article>
-          <article class="panel">
-            <div class="panel-header"><div><h3 data-admin-catalog-heading>Recepciones</h3><p>Seleccione una recepción para abrir el perfil del cliente y expediente</p></div><a class="btn primary dashboard-reception-link" href="empleado.html">Recepción</a></div>
+          <article class="panel admin-dashboard-catalog">
+            <div class="panel-header"><div><h3 data-admin-catalog-heading>Recepciones</h3><p>Seleccione una recepción para abrir el perfil del cliente y expediente</p></div><a class="btn primary dashboard-reception-link" href="empleado.html">Empleados</a></div>
             <div class="trash-bulk-toolbar hidden" data-trash-bulk-toolbar>
               <label class="trash-select-all"><input type="checkbox" data-trash-select-all> Seleccionar todos</label>
               <span data-trash-selected-count>0 seleccionados</span>
