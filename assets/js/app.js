@@ -2855,6 +2855,11 @@ let adminFileTab = "";
 let adminDashboardFilter = "all";
 let adminEmployeeFilter = "";
 let trashSelectedIds = new Set();
+// Selección de envío a papelera (independiente del borrado definitivo).
+let bulkMoveSelectedIds = new Set();
+let bulkMoveMode = false;
+let bulkMoveBusy = false;
+let bulkMoveScope = "";
 let previewBackup = null;
 let adminDashboardQuickSearch = "";
 let adminMobileSearch = "";
@@ -3647,6 +3652,7 @@ function setAdminMobileSearch(value) {
   }
   if (window.innerWidth <= 920 && normalizeSearchText(adminMobileSearch)) {
     const results = adminMobileSearchResults(state().receptions, []);
+    updateBulkMoveControls(results);
     renderAdminMobileGallery(results);
     updateTrashBulkControls(results);
   } else {
@@ -4682,7 +4688,7 @@ function renderMobileVehicleCard(rec, options = {}) {
     : "";
   const trashSelector = adminDashboardFilter === "trash"
     ? `<label class="trash-card-selector" title="Seleccionar ${esc(rec.number || "expediente")}"><input type="checkbox" data-trash-select-id="${id}" ${trashSelectedIds.has(rec.id) ? "checked" : ""}><span>Seleccionar</span></label>`
-    : "";
+    : bulkMoveCheckbox(rec, "trash-card-selector");
   return `
     <article class="mobile-vehicle-card admin-mobile-catalog-card">
       ${trashSelector}
@@ -4756,6 +4762,125 @@ function renderAdminMobileGallery(records) {
       })).join("")
     : '<div class="mobile-gallery-empty">No hay vehículos en este filtro.</div>';
   initActionMenus();
+}
+
+function bulkMoveScopeKey() {
+  return `${adminDashboardFilter}:${adminEmployeeFilter}`;
+}
+
+function resetBulkMoveSelection() {
+  bulkMoveMode = false;
+  bulkMoveSelectedIds.clear();
+  bulkMoveScope = bulkMoveScopeKey();
+}
+
+function bulkMoveEligible(rec) {
+  if (!rec?.id || isDeleted(rec) || adminDashboardFilter === "trash") return false;
+  if (adminDashboardFilter === "archived") return isArchived(rec);
+  if (!isActiveDashboardRec(rec)) return false;
+  return adminDashboardFilter !== "finished" || String(rec.status || "").toUpperCase() === "FINALIZADO";
+}
+
+function bulkMoveCheckbox(rec, className) {
+  if (!bulkMoveMode || bulkMoveScope !== bulkMoveScopeKey() || !bulkMoveEligible(rec)) return "";
+  return `<label class="${className}" title="Seleccionar ${esc(rec.number || "expediente")}"><input type="checkbox" data-bulk-move-id="${esc(rec.id)}" ${bulkMoveSelectedIds.has(rec.id) ? "checked" : ""} ${bulkMoveBusy ? "disabled" : ""}><span>Seleccionar</span></label>`;
+}
+
+function updateBulkMoveControls(records = []) {
+  const toolbar = qs("[data-bulk-move-toolbar]");
+  if (!toolbar) return;
+  if (bulkMoveScope !== bulkMoveScopeKey()) resetBulkMoveSelection();
+  const available = adminDashboardFilter !== "trash";
+  const eligible = records.filter(bulkMoveEligible);
+  const ids = new Set(eligible.map(rec => rec.id));
+  bulkMoveSelectedIds = new Set([...bulkMoveSelectedIds].filter(id => ids.has(id)));
+  toolbar.classList.toggle("hidden", !available);
+  qs("[data-bulk-move-controls]", toolbar)?.classList.toggle("hidden", !bulkMoveMode);
+  const toggle = qs('[data-action="toggle-bulk-move"]', toolbar);
+  if (toggle) {
+    toggle.textContent = bulkMoveMode ? "Cancelar selección" : "Seleccionar perfiles";
+    toggle.setAttribute("aria-expanded", String(bulkMoveMode));
+    toggle.disabled = bulkMoveBusy || (!bulkMoveMode && !eligible.length);
+  }
+  const selectAll = qs("[data-bulk-move-all]", toolbar);
+  const count = bulkMoveSelectedIds.size;
+  if (selectAll) {
+    selectAll.disabled = bulkMoveBusy || !eligible.length;
+    selectAll.checked = !!eligible.length && count === eligible.length;
+    selectAll.indeterminate = count > 0 && count < eligible.length;
+  }
+  const counter = qs("[data-bulk-move-count]", toolbar);
+  if (counter) counter.textContent = `${count} seleccionado${count === 1 ? "" : "s"}`;
+  const move = qs('[data-action="move-selected-to-trash"]', toolbar);
+  if (move) move.disabled = bulkMoveBusy || !bulkMoveMode || !count;
+}
+
+function bulkMoveVisibleRecords() {
+  const list = adminCatalogRecords();
+  return (window.innerWidth <= 920 ? list.mobile : list.desktop).filter(bulkMoveEligible);
+}
+
+async function moveSelectedProfilesToTrash() {
+  if (document.body.dataset.page !== "admin" || bulkMoveBusy || !bulkMoveMode || bulkMoveScope !== bulkMoveScopeKey() || adminDashboardFilter === "trash") return;
+  const records = bulkMoveVisibleRecords().filter(rec => bulkMoveSelectedIds.has(rec.id));
+  if (!records.length) return;
+  const cloud = globalThis.AM_CLOUD_SYNC;
+  if (!cloud?.sessionMatches?.("admin") || !cloud.connectionState?.().workspaceFresh || typeof cloud.trashReception !== "function" || typeof cloud.fetchLatest !== "function") {
+    toast("Primero cargue la información actual con una sesión de administrador válida.", "danger");
+    return;
+  }
+  const count = records.length;
+  if (!confirm(`¿Mover ${count === 1 ? "el expediente seleccionado" : count + " expedientes seleccionados"} a la papelera de reciclaje? Podrá restaurarlos. No se eliminarán definitivamente.`)) return;
+  bulkMoveBusy = true;
+  renderReceptionTable();
+  const acknowledged = new Set();
+  let failure = null;
+  let snapshot = null;
+  try {
+    // Usar exclusivamente la acción de ciclo de vida existente, sin reescribir
+    // los documentos completos, sin purgar y sin tocar expedientes no seleccionados.
+    for (let i = 0; i < records.length; i += 1) {
+      const rec = records[i];
+      setAdminSaving(true, "Moviendo a papelera…", `${i + 1} de ${count}: ${rec.number || "expediente"}`, Math.round(10 + 75 * i / count));
+      try {
+        const result = await cloud.trashReception(rec.id);
+        if (!result?.ok || (result.entry?.state && result.entry.state !== "TRASH")) throw new Error("El servidor no confirmó el movimiento.");
+        acknowledged.add(rec.id);
+      } catch (error) {
+        failure = error;
+        break;
+      }
+    }
+    setAdminSaving(true, "Verificando papelera…", "Consultando el estado actualizado en la nube.", 90);
+    try { snapshot = await cloud.fetchLatest(); } catch (error) { failure = failure || error; }
+    if (!Array.isArray(snapshot?.appState?.receptions)) {
+      toast(`El servidor respondió por ${acknowledged.size} de ${count}. No se pudo verificar la lista actual; recargue antes de volver a intentar.`, "danger");
+      return;
+    }
+    const remote = new Map(snapshot.appState.receptions.map(rec => [rec.id, rec]));
+    const confirmed = records.filter(rec => {
+      const latest = remote.get(rec.id);
+      return latest && isDeleted(latest) && String(latest._storage?.state || "TRASH") === "TRASH";
+    });
+    confirmed.forEach(rec => {
+      // Retirar solo las copias locales de los vehículos confirmados en papelera.
+      bulkMoveSelectedIds.delete(rec.id);
+      removeEmployeeVehicleForReception(rec);
+    });
+    if (confirmed.length === count) {
+      resetBulkMoveSelection();
+      toast(`${count} expediente${count === 1 ? "" : "s"} enviado${count === 1 ? "" : "s"} a papelera.`, "ok");
+    } else {
+      if (failure) console.warn("Movimiento múltiple interrumpido:", failure);
+      toast(`Confirmados en papelera: ${confirmed.length} de ${count}. Revise los restantes antes de reintentar.`, "warn");
+    }
+    renderAdmin();
+    showSection("dashboard");
+  } finally {
+    bulkMoveBusy = false;
+    setAdminSaving(false);
+    renderReceptionTable();
+  }
 }
 
 function updateTrashBulkControls(records = []) {
@@ -5026,9 +5151,7 @@ function receptionRowActions(rec) {
     <button class="btn danger icon-remove table-remove" data-action="delete-reception" data-id="${rec.id}" title="Mover a papelera">X</button>`;
 }
 
-function renderReceptionTable() {
-  const tbody = qs("[data-reception-table]");
-  if (!tbody) return;
+function adminCatalogRecords() {
   const current = state();
   const filtered = applyAdminSearchFilters(current.receptions.filter((rec) => {
     if (adminDashboardFilter === "archived") return isArchived(rec);
@@ -5046,14 +5169,21 @@ function renderReceptionTable() {
     if (adminDashboardFilter === "sent") return !!rec.sentToClient;
     return true;
   })).filter(matchesDashboardQuickSearch);
+  return { desktop: filtered, mobile: adminMobileSearchResults(current.receptions, filtered) };
+}
+
+function renderReceptionTable() {
+  const tbody = qs("[data-reception-table]");
+  if (!tbody) return;
+  const { desktop: filtered, mobile: mobileFiltered } = adminCatalogRecords();
   syncDashboardQuickSearchInput();
   qsa("[data-admin-search-count]").forEach((input) => { input.value = `${filtered.length} expediente(s)`; });
-  const mobileFiltered = adminMobileSearchResults(current.receptions, filtered);
+  updateBulkMoveControls(window.innerWidth <= 920 ? mobileFiltered : filtered);
   renderAdminMobileGallery(mobileFiltered);
   updateTrashBulkControls(window.innerWidth <= 920 ? mobileFiltered : filtered);
   tbody.innerHTML = filtered.map((rec) => `
     <tr class="clickable-row ${String(rec.status || "").toUpperCase() === "FINALIZADO" ? "row-finalized" : ""} ${signatureNeedsAdminReview(rec) ? "row-signature-review" : ""}" data-open-file-row="${rec.id}" tabindex="0" title="Abrir seguimiento">
-      <td data-label="Vehículo">${isDeleted(rec) ? `<label class="trash-row-selector"><input type="checkbox" data-trash-select-id="${esc(rec.id)}" ${trashSelectedIds.has(rec.id) ? "checked" : ""}><span>Seleccionar</span></label>` : ""}${finalizationNeedsPublish(rec) ? `<button class="btn primary publish-finalization-btn" data-action="publish-finalization" data-id="${rec.id}" title="Publicar finalización al cliente">Publicar finalización</button>` : ""}<strong>${rec.vehicle.marca} ${rec.vehicle.modelo} ${rec.vehicle.anio}</strong>${receptionNotificationAckCount(rec) ? `<span class="vehicle-notify-count admin-vehicle-notify-count" title="Confirmaciones pendientes">${receptionNotificationAckCount(rec)}</span>` : ""}${signatureNeedsAdminReview(rec) ? `<span class="vehicle-notify-count admin-vehicle-notify-count signature-review-count" title="Firma pendiente de revisión">!</span>` : ""}<br><small>${rec.vehicle.placa}</small>${adminVehicleCloudStatus(rec)}</td>
+      <td data-label="Vehículo">${isDeleted(rec) ? `<label class="trash-row-selector"><input type="checkbox" data-trash-select-id="${esc(rec.id)}" ${trashSelectedIds.has(rec.id) ? "checked" : ""}><span>Seleccionar</span></label>` : bulkMoveCheckbox(rec, "trash-row-selector")}${finalizationNeedsPublish(rec) ? `<button class="btn primary publish-finalization-btn" data-action="publish-finalization" data-id="${rec.id}" title="Publicar finalización al cliente">Publicar finalización</button>` : ""}<strong>${rec.vehicle.marca} ${rec.vehicle.modelo} ${rec.vehicle.anio}</strong>${receptionNotificationAckCount(rec) ? `<span class="vehicle-notify-count admin-vehicle-notify-count" title="Confirmaciones pendientes">${receptionNotificationAckCount(rec)}</span>` : ""}${signatureNeedsAdminReview(rec) ? `<span class="vehicle-notify-count admin-vehicle-notify-count signature-review-count" title="Firma pendiente de revisión">!</span>` : ""}<br><small>${rec.vehicle.placa}</small>${adminVehicleCloudStatus(rec)}</td>
       <td data-label="Fotografía">${dashboardThumbnailMarkup(rec)}</td>
       <td data-label="Tarjeta reverso">${dashboardCardThumbnailMarkup(rec, "Tarjeta reverso")}</td>
       <td data-label="Tarjeta frente">${dashboardCardThumbnailMarkup(rec, "Tarjeta frente")}</td>
@@ -5269,6 +5399,7 @@ function openAdminReceptionFile(id, shouldPush = true, requestedTab = "") {
 function showSection(target, options = {}) {
   qsa("[data-section]").forEach((section) => section.classList.toggle("hidden", section.dataset.section !== target));
   if (target !== "expediente") document.body.classList.remove("admin-mobile-folder");
+  if (target !== "dashboard" && !bulkMoveBusy) resetBulkMoveSelection();
   qsa("[data-section-target]").forEach((button) => button.classList.toggle("active", button.dataset.sectionTarget === target));
   const dashboardFilters = qs("[data-dashboard-filter-menu]");
   const searchPanel = qs("[data-admin-search-panel]");
@@ -6668,6 +6799,22 @@ function saveReception() {
 
 function handleActions() {
   document.addEventListener("change", (event) => {
+    const moveCheckbox = event.target.closest?.("[data-bulk-move-id]");
+    if (moveCheckbox || event.target.matches?.("[data-bulk-move-all]")) {
+      event.stopPropagation();
+      if (bulkMoveBusy || !bulkMoveMode || bulkMoveScope !== bulkMoveScopeKey()) return;
+      const visible = bulkMoveVisibleRecords();
+      const ids = new Set(visible.map(rec => rec.id));
+      if (moveCheckbox) {
+        const id = moveCheckbox.dataset.bulkMoveId;
+        if (moveCheckbox.checked && ids.has(id)) bulkMoveSelectedIds.add(id);
+        else bulkMoveSelectedIds.delete(id);
+      } else {
+        bulkMoveSelectedIds = event.target.checked ? ids : new Set();
+      }
+      renderReceptionTable();
+      return;
+    }
     const selected = event.target.closest?.("[data-trash-select-id]");
     if (selected) {
       event.stopPropagation();
@@ -6691,7 +6838,7 @@ function handleActions() {
       return;
     }
     const row = event.target.closest?.("[data-open-file-row]");
-    if (!row || (event.key !== "Enter" && event.key !== " ")) return;
+    if (!row || event.target.closest?.("input, button, a, select, textarea, label") || (event.key !== "Enter" && event.key !== " ")) return;
     event.preventDefault();
     openAdminReceptionFile(row.dataset.openFileRow);
   });
@@ -6783,13 +6930,30 @@ function handleActions() {
       return;
     }
     const row = event.target.closest("[data-open-file-row]");
-    if (row && !event.target.closest("[data-action], [data-trash-select-id], .trash-row-selector, .trash-card-selector")) {
+    if (row && !event.target.closest("[data-action], [data-trash-select-id], [data-bulk-move-id], .trash-row-selector, .trash-card-selector")) {
       openAdminReceptionFile(row.dataset.openFileRow);
       return;
     }
     const button = event.target.closest("[data-action]");
     if (!button) return;
     const action = button.dataset.action;
+    if (action === "toggle-bulk-move") {
+      event.preventDefault();
+      if (bulkMoveBusy || document.body.dataset.page !== "admin" || adminDashboardFilter === "trash") return;
+      if (bulkMoveMode) resetBulkMoveSelection();
+      else {
+        bulkMoveScope = bulkMoveScopeKey();
+        bulkMoveSelectedIds.clear();
+        bulkMoveMode = true;
+      }
+      renderReceptionTable();
+      return;
+    }
+    if (action === "move-selected-to-trash") {
+      event.preventDefault();
+      await moveSelectedProfilesToTrash();
+      return;
+    }
     if (action === "purge-selected-trash") {
       event.preventDefault();
       const selectedRecords = state().receptions.filter((rec) => trashSelectedIds.has(rec.id) && isDeleted(rec));
