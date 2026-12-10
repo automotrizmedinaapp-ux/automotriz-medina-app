@@ -56,6 +56,57 @@
     .admin-delivery-estimate-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
     .admin-delivery-estimate-controls input{width:100%;min-width:0}
     .admin-delivery-estimate-controls .btn{white-space:nowrap;padding-inline:10px}
+    /* Ajuste de ancho y lectura: expediente del administrador en móvil. */
+    @media (max-width: 920px) {
+      body[data-page="admin"] [data-section="expediente"],
+      body[data-page="admin"] [data-section="expediente"] [data-admin-file-panel],
+      body[data-page="admin"] [data-section="expediente"] [data-admin-file-panel] > .panel-body,
+      body[data-page="admin"] [data-section="expediente"] [data-tab="autorización"] {
+        min-width: 0;
+        max-width: 100%;
+      }
+      body[data-page="admin"] [data-section="expediente"] [data-tab="autorización"] {
+        overflow-wrap: anywhere;
+        word-break: normal;
+      }
+      body[data-page="admin"] [data-tab="autorización"] :is(.grid, .form-grid, .field, .authorization-action-buttons) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      body[data-page="admin"] [data-tab="autorización"] :is(.grid, .form-grid, .field, .panel, .panel-body, .notice, .metric, .terms-box, .signature-preview, .check-grid, .check-item, .photo-grid, .photo-card, .btn-row),
+      body[data-page="admin"] [data-tab="autorización"] :is(.grid, .form-grid, .field, .panel-header, .check-item, .photo-card, .btn-row) > * {
+        min-width: 0;
+        max-width: 100%;
+      }
+      body[data-page="admin"] [data-tab="autorización"] [data-admin-file-links] a {
+        overflow-wrap: anywhere;
+        white-space: normal;
+      }
+      body[data-page="admin"] [data-tab="autorización"] :is(input, select, textarea, img) {
+        min-width: 0;
+        max-width: 100%;
+      }
+      body[data-page="admin"] [data-tab="autorización"] .check-item > input[type="checkbox"] {
+        flex: 0 0 16px;
+      }
+      body[data-page="admin"] [data-tab="autorización"] :is(.btn, .pill) {
+        min-width: 0;
+        max-width: 100%;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+      body[data-page="admin"] [data-tab="autorización"] .action-menu-list {
+        max-width: min(320px, calc(100vw - 32px));
+      }
+    }
+    @media (max-width: 560px) {
+      body[data-page="admin"] [data-tab="autorización"] .action-menu-list {
+        min-width: 0;
+        max-width: 100%;
+      }
+      body[data-page="admin"] [data-tab="autorización"] .photo-card {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
   </style>
 </head>
 <body data-page="admin" lang="es" spellcheck="true">
